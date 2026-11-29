@@ -303,6 +303,37 @@
         "value": "0",
         "calldataArgs": ["inputs.guard"]
       }
+    },
+    {
+      "name": "Set Fallback Handler",
+      "display": {
+        "description": "Set the contract that answers calls the Safe does not implement, such as EIP-1271 signature checks and token callbacks. It can validate signatures for the Safe, so only use a trusted, audited handler. The zero address removes it."
+      },
+      "functionSignature": "function setFallbackHandler(address handler)",
+      "summaryView": "contractCall",
+      "inputs": [
+        {
+          "name": "handler",
+          "label": "Fallback Handler Address",
+          "type": "address"
+        }
+      ],
+      "detailsView": [],
+      "onUpdateValidations": [
+        {
+          "variable": "inputs.handler",
+          "type": "regex",
+          "id": "validate_address",
+          "value": "^0x[a-fA-F0-9]{40}$",
+          "errorMessage": "Invalid fallback handler address"
+        }
+      ],
+      "onInputUpdate": [],
+      "onFinalize": {
+        "to": "context.safeAddress",
+        "value": "0",
+        "calldataArgs": ["inputs.handler"]
+      }
     }
   ]
 }
