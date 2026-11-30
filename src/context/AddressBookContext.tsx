@@ -4,6 +4,7 @@ import type { Address } from "viem";
 import { getAddress, isAddress, isAddressEqual } from "viem";
 import { STORAGE_KEY } from "../constants";
 import { entriesForChain } from "../utils/addressBookChain";
+import { mergeAddressBook } from "../utils/addressBookCsv";
 import { useSafeWalletContext } from "./WalletContext";
 
 export interface AddressBookEntry {
@@ -26,7 +27,8 @@ interface AddressBookActions {
     updates: Partial<Omit<AddressBookEntry, "address">>,
   ) => Promise<void>;
   removeEntry: (address: Address, chainId: number) => Promise<void>;
-  importEntries: (entries: AddressBookEntry[]) => Promise<void>;
+  /** Resolves to the number of entries skipped because they clash with saved ones. */
+  importEntries: (entries: AddressBookEntry[]) => Promise<number>;
   getEntriesByChain: (chainId: number) => AddressBookEntry[];
   findEntry: (address: Address, chainId: number) => AddressBookEntry | undefined;
 }
@@ -141,25 +143,10 @@ export const AddressBookProvider: React.FC<AddressBookProviderProps> = ({ childr
       .filter((entry) => isAddress(entry.address) && entry.name && typeof entry.chainId === "number")
       .map((entry) => ({ ...entry, address: getAddress(entry.address) }));
 
-    // Merge with existing entries, avoiding duplicates
-    const mergedEntries = [...addressBook];
-
-    for (const entry of validEntries) {
-      const existingIndex = mergedEntries.findIndex(
-        (existing) => isAddressEqual(existing.address, entry.address) && existing.chainId === entry.chainId,
-      );
-
-      if (existingIndex >= 0) {
-        // Update existing entry
-        mergedEntries[existingIndex] = entry;
-      } else {
-        // Add new entry
-        mergedEntries.push(entry);
-      }
-    }
-
-    setAddressBook(mergedEntries);
-    await saveToStorage(mergedEntries);
+    const { merged, skipped } = mergeAddressBook(addressBook, validEntries);
+    setAddressBook(merged);
+    await saveToStorage(merged);
+    return skipped;
   };
 
   const getEntriesByChain = (chainId: number): AddressBookEntry[] => {
