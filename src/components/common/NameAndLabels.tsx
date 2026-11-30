@@ -1,7 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
 import { Box, Button, Chip, FormHelperText, TextField, Typography } from "@mui/material";
 import type React from "react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 interface NameAndLabelsProps {
   name: string;
@@ -20,6 +20,7 @@ const NameAndLabels: React.FC<NameAndLabelsProps> = ({
   nameLabel = "Name",
   labelsLabel = "Labels",
 }) => {
+  const id = useId();
   const [newLabel, setNewLabel] = useState("");
   const [labelError, setLabelError] = useState("");
 
@@ -47,15 +48,19 @@ const NameAndLabels: React.FC<NameAndLabelsProps> = ({
     <Box>
       <Box sx={{ mb: 3 }}>
         <Typography
+          component="label"
+          htmlFor={`${id}-name`}
           variant="subtitle1"
           gutterBottom
           sx={{
+            display: "block",
             fontWeight: 500,
           }}
         >
           {nameLabel}
         </Typography>
         <TextField
+          id={`${id}-name`}
           fullWidth
           placeholder="Enter a name to easily identify this account"
           value={name}
@@ -66,9 +71,12 @@ const NameAndLabels: React.FC<NameAndLabelsProps> = ({
 
       <Box>
         <Typography
+          component="label"
+          htmlFor={`${id}-label`}
           variant="subtitle1"
           gutterBottom
           sx={{
+            display: "block",
             fontWeight: 500,
           }}
         >
@@ -86,6 +94,7 @@ const NameAndLabels: React.FC<NameAndLabelsProps> = ({
 
         <Box sx={{ display: "flex", gap: 2, mb: 2 }}>
           <TextField
+            id={`${id}-label`}
             value={newLabel}
             onChange={(e) => {
               setNewLabel(e.target.value);
