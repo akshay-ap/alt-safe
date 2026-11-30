@@ -1,4 +1,4 @@
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import { Navigate, Route, BrowserRouter as Router, Routes } from "react-router-dom";
 import AppSettings from "./components/AppSettings.tsx";
 import { AppLayout, SafeLayout } from "./components/app/Layouts.tsx";
 import CreateSafe from "./components/create-account/CreateSafe.tsx";
@@ -55,6 +55,7 @@ function App() {
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/settings/app" element={<AppSettings />} />
                 </Route>
+                <Route path="*" element={<Navigate to="/home" replace />} />
               </Routes>
             </Router>
           </AddressBookProvider>
