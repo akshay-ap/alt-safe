@@ -1,8 +1,7 @@
 import { Alert, Box, Button, FormControlLabel, Paper, Stack, Switch, Typography } from "@mui/material";
 import { useState } from "react";
-import { STORAGE_KEY } from "../constants";
-import { useSafeWalletContext } from "../context/WalletContext";
 import { useAddressFormat, writeAddressFormat } from "../settings/addressFormat";
+import { clearAppData } from "../settings/appData";
 import { useShowDebugView, writeShowDebugView } from "../settings/debugView";
 import AccountAddress from "./common/AccountAddress";
 import PageHeader from "./common/PageHeader";
@@ -56,11 +55,10 @@ const DebugViewToggle: React.FC = () => {
 };
 
 const ClearDataButton: React.FC = () => {
-  const { storage } = useSafeWalletContext();
   const [confirming, setConfirming] = useState(false);
 
-  const clear = async () => {
-    for (const key of Object.values(STORAGE_KEY)) await storage.removeItem(key);
+  const clear = () => {
+    clearAppData();
     // In-memory state still holds the cleared data; a reload starts from a clean slate.
     window.location.assign("/");
   };
@@ -86,7 +84,7 @@ const ClearDataButton: React.FC = () => {
         </Stack>
       }
     >
-      Removes saved Safes, drafts, the address book and RPC URLs from this browser.
+      Removes saved Safes, drafts, the address book, settings, RPC URLs and the wallet connection from this browser.
     </Alert>
   );
 };
