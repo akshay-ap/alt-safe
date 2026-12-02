@@ -2,7 +2,6 @@ import { createConfig } from "@wagmi/core";
 import type { Transport } from "viem";
 import {
   arbitrum,
-  arbitrumGoerli,
   avalanche,
   base,
   baseSepolia,
@@ -27,7 +26,6 @@ import { chainRpcTransport } from "./rpc/transport";
 export const supportedChains = [
   mainnet,
   arbitrum,
-  arbitrumGoerli,
   avalanche,
   base,
   baseSepolia,
@@ -41,7 +39,8 @@ export const supportedChains = [
   sepolia,
   worldchain,
   worldchainSepolia,
-  hardhat,
+  // The local Hardhat node only exists while developing.
+  ...(import.meta.env.DEV ? [hardhat] : []),
 ] as const satisfies readonly [Chain, ...Chain[]];
 
 type SupportedChainId = (typeof supportedChains)[number]["id"];
