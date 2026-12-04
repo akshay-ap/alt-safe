@@ -1,7 +1,8 @@
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { Box, Button, Paper, Stack, Step, StepLabel, Stepper } from "@mui/material";
+import { Alert, Box, Button, Paper, Stack, Step, StepLabel, Stepper } from "@mui/material";
 import type React from "react";
 import { useState } from "react";
+import { type Address, isAddressEqual, zeroAddress } from "viem";
 import { useAccount } from "wagmi";
 import type { ImportData } from "../../context/types";
 import { useSafeWalletContext } from "../../context/WalletContext";
@@ -15,7 +16,7 @@ import SignatureCollector from "./SignatureCollector";
 import TransactionSummaryPanel from "./summary/TransactionSummaryPanel";
 
 const AggregateSignaturesAndExecute: React.FC = () => {
-  const { safeAccount, safeStorage } = useSafeWalletContext();
+  const { safeAccount, safeDeployment, safeStorage } = useSafeWalletContext();
   const { chainId } = useAccount();
 
   const [transactionImportHex, setTransactionImportHex] = useState<string>("");
@@ -39,6 +40,7 @@ const AggregateSignaturesAndExecute: React.FC = () => {
         address: safeAccount,
         chainId,
         nonce: safeStorage.nonce,
+        multiSendCallOnly: safeDeployment?.multiSendCallOnly,
       });
       const hasSignatures = "signature" in data || "signatures" in data;
       setImportedSignatures(
@@ -96,6 +98,15 @@ const AggregateSignaturesAndExecute: React.FC = () => {
             onExecuted={setTransactionHash}
           />
           <Stack spacing={1}>
+            {importedTransaction.safeTransaction.gasPrice > 0n && (
+              <Alert severity="warning">
+                Executing pays a gas refund from the Safe to{" "}
+                {isAddressEqual(importedTransaction.safeTransaction.refundReceiver as Address, zeroAddress)
+                  ? "the account that executes it"
+                  : importedTransaction.safeTransaction.refundReceiver}
+                . Check the gas price and token under View all parameters.
+              </Alert>
+            )}
             <TransactionSummaryPanel
               transactions={importedTransaction.transactions}
               handleDeleteTransaction={() => {}}
