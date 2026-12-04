@@ -1,0 +1,172 @@
+{
+  "groupName": "Lido",
+  "logo": {
+    "type": "character",
+    "value": "L"
+  },
+  "tags": ["DeFi"],
+  "chainIds": [1],
+  "actions": [
+    {
+      "name": "Stake ETH for wstETH",
+      "display": {
+        "description": "Stake ETH with Lido and receive wstETH in one step"
+      },
+      "summaryView": "ethTransfer",
+      "context": {
+        "ethBalance": {
+          "type": "uint256",
+          "defaultValue": "0"
+        },
+        "data": {
+          "type": "string",
+          "defaultValue": "0x"
+        }
+      },
+      "inputs": [
+        {
+          "name": "wstethAddress",
+          "label": "wstETH Contract Address",
+          "type": "address",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "wstETH (Ethereum)",
+                  "value": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "amount",
+          "label": "ETH Amount to Stake (in Wei)",
+          "type": "text"
+        }
+      ],
+      "onInputUpdate": [
+        {
+          "variable": "context.ethBalance",
+          "value": {
+            "type": "eth_getBalance",
+            "id": "eth_call_eth_balance",
+            "data": {
+              "params": ["context.safeAddress"],
+              "errorMessage": "Unable to fetch ETH balance."
+            }
+          }
+        }
+      ],
+      "detailsView": [
+        {
+          "label": "Current ETH Balance",
+          "value": "context.ethBalance",
+          "type": "Text"
+        }
+      ],
+      "onUpdateValidations": [
+        {
+          "variable": "inputs.amount",
+          "type": "regex",
+          "id": "validate_amount_format",
+          "value": "^[1-9]\\d*$",
+          "errorMessage": "Amount must be a whole number of wei greater than 0"
+        },
+        {
+          "variable": "inputs.amount",
+          "type": "expression",
+          "id": "validate_sufficient_balance",
+          "value": "bigIntGte(context.ethBalance, inputs.amount)",
+          "errorMessage": "Insufficient ETH balance"
+        }
+      ],
+      "onFinalize": {
+        "to": "inputs.wstethAddress",
+        "value": "inputs.amount",
+        "data": "context.data"
+      }
+    },
+    {
+      "name": "Unwrap wstETH",
+      "display": {
+        "description": "Unwrap wstETH back to stETH"
+      },
+      "functionSignature": "function unwrap(uint256 _wstETHAmount) returns (uint256)",
+      "summaryView": "contractCall",
+      "context": {
+        "wstethBalance": {
+          "type": "uint256",
+          "defaultValue": "0"
+        }
+      },
+      "inputs": [
+        {
+          "name": "wstethAddress",
+          "label": "wstETH Contract Address",
+          "type": "address",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "wstETH (Ethereum)",
+                  "value": "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "amount",
+          "label": "wstETH Amount to Unwrap (in Wei)",
+          "type": "text"
+        }
+      ],
+      "onInputUpdate": [
+        {
+          "variable": "context.wstethBalance",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_wsteth_balance",
+            "data": {
+              "method": "function balanceOf(address owner) public view returns (uint256 balance)",
+              "to": "inputs.wstethAddress",
+              "args": ["context.safeAddress"],
+              "errorMessage": "Unable to fetch wstETH balance."
+            }
+          }
+        }
+      ],
+      "detailsView": [
+        {
+          "label": "Current wstETH Balance",
+          "value": "context.wstethBalance",
+          "type": "Text"
+        }
+      ],
+      "onUpdateValidations": [
+        {
+          "variable": "inputs.amount",
+          "type": "regex",
+          "id": "validate_amount_format",
+          "value": "^[1-9]\\d*$",
+          "errorMessage": "Amount must be a whole number of wei greater than 0"
+        },
+        {
+          "variable": "inputs.amount",
+          "type": "expression",
+          "id": "validate_sufficient_balance",
+          "value": "bigIntGte(context.wstethBalance, inputs.amount)",
+          "errorMessage": "Insufficient wstETH balance"
+        }
+      ],
+      "onFinalize": {
+        "to": "inputs.wstethAddress",
+        "value": "0",
+        "calldataArgs": ["inputs.amount"]
+      }
+    }
+  ]
+}
