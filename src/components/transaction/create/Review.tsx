@@ -13,6 +13,7 @@ import { useCreateTransactionContext } from "../../../context/CreateTransactionC
 import type { ImportData, Transaction } from "../../../context/types";
 import { type SafeTransactionInfo, useSafeWalletContext } from "../../../context/WalletContext";
 import { NONCE_LOADING_ERROR, nonceWarning, prepareSafeTransaction } from "../../../utils/safeTransaction";
+import { parseSignatures } from "../../../utils/signatures";
 import { EIP712_SAFE_TX_TYPE, type SafeTransactionParams } from "../../../utils/utils";
 import { config } from "../../../wagmi";
 import AccountAddress from "../../common/AccountAddress";
@@ -166,7 +167,9 @@ const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
       message: { ...safeTx },
     });
 
-    setSignature(result);
+    // Recovered like a pasted signature, so a wallet's v=0/1 signature is fixed and a wrong signer is caught now.
+    const [mine] = await parseSignatures(result, safeTxHash, account.address ? [account.address] : []);
+    setSignature(mine.data as `0x${string}`);
 
     setSafeTransactionHash(safeTxHash);
 
