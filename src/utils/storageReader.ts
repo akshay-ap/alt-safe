@@ -4,6 +4,7 @@ import {
   getContract,
   type Hex,
   hexToBigInt,
+  isAddressEqual,
   keccak256,
   type PublicClient,
   pad,
@@ -106,10 +107,14 @@ export const fetchStorageData = async (accountAddress: Address, publicClient: Pu
   });
 
   storage.owners = ((await contract.read.getOwners()) as Address[]) || [];
-  // Assumes that there are no more than 10 modules enabled.
-  const modulesResult = (await contract.read.getModulesPaginated([SENTINEL_ADDRESS, 10])) as Address[][];
-  if (modulesResult && modulesResult.length > 0) {
-    storage.modules = modulesResult[0];
+  storage.modules = [];
+  // Start each page after its last module: in 1.3.0 `next` is the first module not yet returned.
+  for (let start: Address = SENTINEL_ADDRESS; ; ) {
+    const [page, next] = (await contract.read.getModulesPaginated([start, 10n])) as [Address[], Address];
+    storage.modules.push(...page);
+    if (!page.length || isAddressEqual(next, SENTINEL_ADDRESS)) break;
+    if (storage.modules.length >= 1000) throw new Error("Safe reports more than 1000 modules");
+    start = page[page.length - 1];
   }
 
   return { storage, accountCode };
