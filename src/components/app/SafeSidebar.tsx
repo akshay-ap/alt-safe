@@ -19,12 +19,14 @@ import {
   ListItemText,
   ListSubheader,
   Stack,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import { useReadContract } from "wagmi";
 import safeABI from "../../abis/Safe.json";
 import { useSafeWalletContext } from "../../context/WalletContext";
+import { isSupportedSafeVersion } from "../../hooks/useSafeLookup";
 import { useSavedSafe } from "../../hooks/useSavedSafe";
 import AccountAddress from "../common/AccountAddress";
 
@@ -73,7 +75,14 @@ const SafeIdentity: React.FC = () => {
       </Typography>
       <AccountAddress address={safeAccount} short size="small" />
       <Stack direction="row" spacing={0.5}>
-        {typeof version === "string" && <Chip size="small" label={`v${version}`} />}
+        {typeof version === "string" &&
+          (isSupportedSafeVersion(version) ? (
+            <Chip size="small" label={`v${version}`} />
+          ) : (
+            <Tooltip title="Alt Safe signs for Safe v1.3.0 and later. Signatures made here won't be accepted by this Safe.">
+              <Chip size="small" color="warning" label={`v${version} not supported`} />
+            </Tooltip>
+          ))}
         {safeStorage && owners !== undefined && (
           <Chip size="small" label={`${safeStorage.threshold.toString()} of ${owners}`} />
         )}
