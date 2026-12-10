@@ -10,7 +10,7 @@
     {
       "name": "Supply",
       "display": {
-        "description": "Aave Supply"
+        "description": "Aave Supply. The pool needs an allowance: add an ERC-20 Approve for the pool before this action in the same batch."
       },
       "functionSignature": "function supply(address asset, uint256 amount, address onBehalfOf, uint16 referralCode)",
       "summaryView": "contractCall",
@@ -227,27 +227,7 @@
         {
           "name": "amount",
           "label": "Borrow Amount",
-          "type": "address"
-        },
-        {
-          "name": "interestRateMode",
-          "label": "Interest Rate Mode",
-          "type": "selectOneRadio",
-          "options": [
-            {
-              "chainId": 0,
-              "options": [
-                {
-                  "name": "Stable",
-                  "value": "1"
-                },
-                {
-                  "name": "Variable",
-                  "value": "2"
-                }
-              ]
-            }
-          ]
+          "type": "text"
         },
         {
           "name": "referralCode",
@@ -299,13 +279,7 @@
       "onFinalize": {
         "to": "inputs.pool",
         "value": "0",
-        "calldataArgs": [
-          "inputs.asset",
-          "inputs.amount",
-          "inputs.interestRateMode",
-          "inputs.referralCode",
-          "inputs.onBehalfOf"
-        ]
+        "calldataArgs": ["inputs.asset", "inputs.amount", "2", "inputs.referralCode", "inputs.onBehalfOf"]
       }
     },
     {
@@ -339,11 +313,6 @@
         {
           "name": "amount",
           "label": "Repay Amount",
-          "type": "text"
-        },
-        {
-          "name": "interestRateMode",
-          "label": "Interest Rate Mode (1 for Stable, 2 for Variable)",
           "type": "text"
         },
         {
@@ -391,7 +360,7 @@
       "onFinalize": {
         "to": "inputs.pool",
         "value": "0",
-        "calldataArgs": ["inputs.asset", "inputs.amount", "inputs.interestRateMode", "inputs.onBehalfOf"]
+        "calldataArgs": ["inputs.asset", "inputs.amount", "2", "inputs.onBehalfOf"]
       }
     }
   ]
