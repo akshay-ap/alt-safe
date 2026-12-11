@@ -59,6 +59,11 @@ describe("parseSignatures", () => {
     it("a raw signature from an owner, trimmed", async () => {
       expect(await parseSignatures(` ${sigB}\n`, hash, owners)).toEqual([{ signer: ownerB.address, data: sigB }]);
     });
+    it("a yParity-style signature (v 0/1), with v moved to the 27/28 the Safe expects", async () => {
+      const v = Number.parseInt(sigB.slice(-2), 16);
+      const yParity = `${sigB.slice(0, -2)}0${v - 27}` as Hex;
+      expect(await parseSignatures(yParity, hash, owners)).toEqual([{ signer: ownerB.address, data: sigB }]);
+    });
 
     it("a raw signature wrapped across lines by a chat app", async () => {
       const wrapped = `${sigA.slice(0, 50)}\n${sigA.slice(50, 100)}\r\n ${sigA.slice(100)}`;

@@ -121,7 +121,8 @@ const SignatureCollector: React.FC<{
         primaryType: "SafeTx",
         message: { ...safeTransaction },
       });
-      setSignatures(mergeSignatures(signatures, [{ signer: me, data }]));
+      // Recovered like a pasted signature, so a wallet's v=0/1 signature is fixed and a wrong signer is caught now.
+      setSignatures(mergeSignatures(signatures, await parseSignatures(data, safeTransactionHash, [me])));
     });
 
   const execute = () =>
