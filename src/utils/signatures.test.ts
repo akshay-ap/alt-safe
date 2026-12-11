@@ -3,6 +3,7 @@ import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { describe, expect, it } from "vitest";
 import { exportSignedTransactionToHex, exportTransactionsToHex } from "../api/api";
 import { TransactionType } from "../context/types";
+import { buildSafeTransaction } from "./safeTransaction";
 import { mergeSignatures, parseSharedTransaction, parseSignatures } from "./signatures";
 import { calculateSafeTransactionHash, SafeOperation, type SafeTransactionParams } from "./utils";
 
@@ -10,7 +11,13 @@ const ownerA = privateKeyToAccount(generatePrivateKey());
 const ownerB = privateKeyToAccount(generatePrivateKey());
 const stranger = privateKeyToAccount(generatePrivateKey());
 const owners = [ownerA.address, ownerB.address];
-const safe = { address: privateKeyToAccount(generatePrivateKey()).address, chainId: 11155111, nonce: 3n };
+const multiSendCallOnly = privateKeyToAccount(generatePrivateKey()).address;
+const safe = {
+  address: privateKeyToAccount(generatePrivateKey()).address,
+  chainId: 11155111,
+  nonce: 3n,
+  multiSendCallOnly,
+};
 
 const safeTransaction: SafeTransactionParams = {
   to: "0x000000000000000000000000000000000000dEaD",
@@ -218,6 +225,36 @@ describe("parseSharedTransaction", () => {
   it("rejects a malformed field inside the signed part", () => {
     const bad = payload({ safeTransaction: { ...txJson, to: "0x123" } });
     expect(() => parseSharedTransaction(bad, safe)).toThrow("do not match its hash");
+  });
+
+  describe("rejects a summary that differs from the signed call", () => {
+    const share = (summary: typeof transactions, tx: SafeTransactionParams) =>
+      exportTransactionsToHex(summary, safe.address, tx, calculateSafeTransactionHash(tx, safe.address, safe.chainId));
+    const batch = [transactions[0], { ...transactions[0], value: "5" }];
+    const { to: _to, value: _value, data: _data, operation: _operation, ...settings } = safeTransaction;
+
+    it.each([
+      ["another amount", [{ ...transactions[0], value: "1" }], safeTransaction],
+      ["another target", [{ ...transactions[0], to: ownerA.address }], safeTransaction],
+      ["the same call as a delegatecall", transactions, { ...safeTransaction, operation: SafeOperation.DELEGATE_CALL }],
+      ["an empty batch", [], safeTransaction],
+      [
+        "a batch sent to another contract",
+        batch,
+        { ...buildSafeTransaction(batch, settings, multiSendCallOnly), to: ownerA.address },
+      ],
+    ])("%s", (_, summary, tx) => {
+      expect(() => parseSharedTransaction(share(summary, tx), safe)).toThrow(
+        "do not match the transaction that would be signed",
+      );
+    });
+
+    it("but accepts a batch through this network's MultiSendCallOnly", () => {
+      expect(
+        parseSharedTransaction(share(batch, buildSafeTransaction(batch, settings, multiSendCallOnly)), safe)
+          .transactions,
+      ).toHaveLength(2);
+    });
   });
 
   it("rejects a nonce the Safe has already used", () => {
