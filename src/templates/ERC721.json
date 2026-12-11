@@ -1,0 +1,96 @@
+{
+  "groupName": "ERC-721",
+  "logo": {
+    "type": "character",
+    "value": "N"
+  },
+  "tags": ["Token"],
+  "chainIds": [0],
+  "actions": [
+    {
+      "name": "Transfer NFT",
+      "display": {
+        "description": "Send an ERC-721 NFT owned by the Safe to another address"
+      },
+      "functionSignature": "function safeTransferFrom(address from, address to, uint256 tokenId)",
+      "summaryView": "contractCall",
+      "context": {
+        "owner": {
+          "type": "address",
+          "defaultValue": ""
+        },
+        "value": {
+          "type": "uint256",
+          "defaultValue": "0"
+        }
+      },
+      "inputs": [
+        {
+          "name": "nftAddress",
+          "label": "NFT Contract Address",
+          "type": "address"
+        },
+        {
+          "name": "tokenId",
+          "label": "Token ID",
+          "type": "text"
+        },
+        {
+          "name": "to",
+          "label": "To",
+          "type": "address"
+        }
+      ],
+      "onInputUpdate": [
+        {
+          "variable": "context.owner",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_owner",
+            "data": {
+              "method": "function ownerOf(uint256 tokenId) view returns (address)",
+              "to": "inputs.nftAddress",
+              "args": ["inputs.tokenId"],
+              "errorMessage": "Unable to fetch the owner. Check the NFT contract address and token ID."
+            }
+          }
+        }
+      ],
+      "detailsView": [
+        {
+          "label": "Current Owner",
+          "value": "context.owner",
+          "type": "Address"
+        }
+      ],
+      "onUpdateValidations": [
+        {
+          "variable": "inputs.nftAddress",
+          "type": "regex",
+          "id": "validate_nft_address",
+          "value": "^0x[a-fA-F0-9]{40}$",
+          "errorMessage": "Invalid address"
+        },
+        {
+          "variable": "inputs.tokenId",
+          "type": "regex",
+          "id": "validate_token_id",
+          "value": "^\\d+$",
+          "errorMessage": "Token ID must be a whole number"
+        },
+        {
+          "variable": "inputs.to",
+          "type": "regex",
+          "id": "validate_to",
+          "value": "^0x[a-fA-F0-9]{40}$",
+          "errorMessage": "Invalid address"
+        }
+      ],
+      "onFinalize": {
+        "to": "inputs.nftAddress",
+        "value": "context.value",
+        "calldataArgs": ["context.safeAddress", "inputs.to", "inputs.tokenId"]
+      }
+    }
+  ]
+}

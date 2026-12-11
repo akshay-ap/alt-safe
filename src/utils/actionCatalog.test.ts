@@ -59,7 +59,7 @@ describe("groupProtocols", () => {
   it("puts the bundled templates under Tokens, DeFi and Safe & advanced, in that order", () => {
     const groups = groupProtocols(buildActionCatalog(bundledSpecs, SEPOLIA, ""));
     expect(groups.map((group) => [group.heading, group.sections.map((section) => section.group)])).toEqual([
-      ["Tokens", ["Native", "ERC-20", "WETH"]],
+      ["Tokens", ["Native", "ERC-20", "ERC-721", "WETH"]],
       ["DeFi", ["ERC-4626", "Aave"]],
       ["Safe & advanced", ["Contract call", "Settings", "Custom call"]],
     ]);
