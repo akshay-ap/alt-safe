@@ -1,6 +1,8 @@
 import { Box, TextField, type TextFieldProps } from "@mui/material";
 import React from "react";
 import { isAddress } from "viem";
+import { useChainId } from "wagmi";
+import { useAddressBook } from "../../context/AddressBookContext";
 import { font } from "../../theme/tokens";
 import { useAddressBookSelector } from "./AddressBookSelector";
 
@@ -32,6 +34,9 @@ const AddressInput: React.FC<AddressInputProps> = ({
   const isEmpty = !value || value.trim() === "";
   const isValidAddress = isEmpty ? allowEmpty : isAddress(value);
   const showError = validateOnChange && !isEmpty && !isValidAddress;
+  const { findEntry } = useAddressBook();
+  const chainId = useChainId();
+  const contact = !isEmpty && isAddress(value) ? findEntry(value, chainId)?.name : undefined;
 
   // Use the address book selector hook
   const { iconButton, menuComponent } = useAddressBookSelector({
@@ -59,7 +64,7 @@ const AddressInput: React.FC<AddressInputProps> = ({
         value={value}
         onChange={handleChange}
         error={showError}
-        helperText={showError ? errorText : helperText}
+        helperText={showError ? errorText : contact ? `Address book: ${contact}` : helperText}
         placeholder="0x..."
         fullWidth
         variant="outlined"
