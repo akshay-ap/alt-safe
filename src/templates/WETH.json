@@ -28,7 +28,7 @@
         {
           "name": "wethAddress",
           "label": "WETH Contract Address",
-          "type": "address",
+          "type": "selectOneWithFreeSoloAddress",
           "options": [
             {
               "chainId": 1,
@@ -40,11 +40,56 @@
               ]
             },
             {
-              "chainId": 0,
+              "chainId": 10,
               "options": [
                 {
-                  "name": "WETH (Ethereum)",
-                  "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+                  "name": "WETH (Optimism)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "WETH (Arbitrum)",
+                  "value": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "WETH (Base)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 480,
+              "options": [
+                {
+                  "name": "WETH (World Chain)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 84532,
+              "options": [
+                {
+                  "name": "WETH (Base Sepolia)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 11155420,
+              "options": [
+                {
+                  "name": "WETH (OP Sepolia)",
+                  "value": "0x4200000000000000000000000000000000000006"
                 }
               ]
             }
@@ -144,7 +189,7 @@
         {
           "name": "wethAddress",
           "label": "WETH Contract Address",
-          "type": "address",
+          "type": "selectOneWithFreeSoloAddress",
           "options": [
             {
               "chainId": 1,
@@ -156,11 +201,56 @@
               ]
             },
             {
-              "chainId": 0,
+              "chainId": 10,
               "options": [
                 {
-                  "name": "WETH (Ethereum)",
-                  "value": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+                  "name": "WETH (Optimism)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "WETH (Arbitrum)",
+                  "value": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "WETH (Base)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 480,
+              "options": [
+                {
+                  "name": "WETH (World Chain)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 84532,
+              "options": [
+                {
+                  "name": "WETH (Base Sepolia)",
+                  "value": "0x4200000000000000000000000000000000000006"
+                }
+              ]
+            },
+            {
+              "chainId": 11155420,
+              "options": [
+                {
+                  "name": "WETH (OP Sepolia)",
+                  "value": "0x4200000000000000000000000000000000000006"
                 }
               ]
             }
