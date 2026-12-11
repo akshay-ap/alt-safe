@@ -22,6 +22,7 @@ import {
   useTheme,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+import { BaseError } from "viem";
 import { useAccount, useChainId, usePublicClient } from "wagmi";
 import { deleteDraftTransaction, getDraftTransactionById, isDraftFor, updateDraftTransaction } from "../../../api/api";
 import { STORAGE_KEY } from "../../../constants";
@@ -241,7 +242,12 @@ const CreateTransaction: React.FC = () => {
         setActiveStep(1);
       } catch (err) {
         console.error(err);
-        setError("Failed to prepare transaction. Please try again.");
+        // Our own errors say what to fix; viem's are raw RPC dumps.
+        setError(
+          err instanceof Error && !(err instanceof BaseError)
+            ? err.message
+            : "Failed to prepare transaction. Please try again.",
+        );
       }
     }
   };
