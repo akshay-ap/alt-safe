@@ -1,4 +1,9 @@
-import { Box, Button, TextField, Typography } from "@mui/material";
+import ContentPasteIcon from "@mui/icons-material/ContentPaste";
+import { Box, Button, Stack, TextField, Typography } from "@mui/material";
+import { useState } from "react";
+
+// Clipboard reads need a secure origin and a browser that allows them for web pages.
+const canPaste = typeof navigator !== "undefined" && !!navigator.clipboard?.readText;
 
 const ImportTransactionStep: React.FC<{
   transactionImportHex: string;
@@ -6,6 +11,16 @@ const ImportTransactionStep: React.FC<{
   onImport: () => void;
   error?: string;
 }> = ({ transactionImportHex, setTransactionImportHex, onImport, error }) => {
+  const [pasteError, setPasteError] = useState<string>();
+  const paste = async () => {
+    try {
+      setTransactionImportHex((await navigator.clipboard.readText()).trim());
+      setPasteError(undefined);
+    } catch {
+      setPasteError("Could not read the clipboard. Allow clipboard access or paste with Ctrl+V / Cmd+V.");
+    }
+  };
+
   return (
     <>
       <Box sx={{ mb: 3 }}>
@@ -28,20 +43,30 @@ const ImportTransactionStep: React.FC<{
         rows={4}
         label="Transaction Data"
         value={transactionImportHex}
-        onChange={(e) => setTransactionImportHex(e.target.value)}
-        error={!!error}
-        helperText={error}
+        onChange={(e) => {
+          setTransactionImportHex(e.target.value);
+          setPasteError(undefined);
+        }}
+        error={!!(pasteError ?? error)}
+        helperText={pasteError ?? error}
         sx={{ mb: 3 }}
       />
 
-      <Button
-        variant="contained"
-        fullWidth
-        onClick={onImport}
-        disabled={!transactionImportHex || transactionImportHex === "0x"}
-      >
-        Import Transaction
-      </Button>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
+        {canPaste && (
+          <Button variant="outlined" startIcon={<ContentPasteIcon />} onClick={paste} sx={{ flexShrink: 0 }}>
+            Paste from clipboard
+          </Button>
+        )}
+        <Button
+          variant="contained"
+          fullWidth
+          onClick={onImport}
+          disabled={!transactionImportHex || transactionImportHex === "0x"}
+        >
+          Import Transaction
+        </Button>
+      </Stack>
     </>
   );
 };
