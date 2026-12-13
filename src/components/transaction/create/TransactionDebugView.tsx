@@ -1,10 +1,10 @@
 import { Code as CodeIcon } from "@mui/icons-material";
 import { Box, Chip, Divider, IconButton, Paper, Tooltip, Typography, useTheme } from "@mui/material";
-import { Parser } from "expr-eval";
 import type React from "react";
 import { useState } from "react";
 import { type AbiFunction, encodeFunctionData, parseAbiItem } from "viem";
 import type { TransactionSpec } from "../../../context/types";
+import { createBigIntParser } from "../../../utils/parser";
 
 interface TransactionDebugViewProps {
   spec: TransactionSpec;
@@ -15,7 +15,7 @@ interface TransactionDebugViewProps {
 
 const TransactionDebugView: React.FC<TransactionDebugViewProps> = ({ spec, context, inputs, errors }) => {
   const theme = useTheme();
-  const parser = new Parser();
+  const parser = createBigIntParser();
   const [showHexValues, setShowHexValues] = useState<Record<string, boolean>>({});
 
   // Generate debug calldata and transaction data for preview

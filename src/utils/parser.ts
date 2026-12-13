@@ -1,7 +1,8 @@
-import { Parser } from "expr-eval";
+import { Parser } from "expr-eval-fork";
 
 export const createBigIntParser = () => {
-  const parser = new Parser();
+  // Templates only need operators and the functions below; no assignment or inline function definitions.
+  const parser = new Parser({ operators: { assignment: false, fndef: false } });
 
   // Add BigInt comparison functions
   parser.functions = {
