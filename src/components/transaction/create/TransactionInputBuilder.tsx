@@ -91,7 +91,8 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
   const getDetailValue = (type: string, value: string) => {
     const val = parser.parse(value).evaluate({ context, inputs });
 
-    if (val === undefined) {
+    // NaN: arithmetic on a value whose read failed.
+    if (val === undefined || Number.isNaN(val)) {
       return;
     }
 
@@ -131,6 +132,11 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
       return;
     }
 
+    // Only the latest run may write: an older reply (previous token, previous Safe) must not overwrite it.
+    let stale = false;
+    // safeAddress from the hook: the context copy lags a Safe switch by one render.
+    const scope = { context: { ...context, safeAddress: safeAccount } as Record<string, any>, inputs };
+
     const updateContextValues = async () => {
       for (const update of spec.onInputUpdate) {
         const { variable, value } = update;
@@ -140,8 +146,8 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
             const ctx = value.data;
             const abi = parseAbi([ctx.method]) as AbiFunction[];
 
-            const args = ctx.args.map((arg: string) => parser.parse(arg).evaluate({ context, inputs }));
-            const to = parser.parse(ctx.to).evaluate({ context, inputs });
+            const args = ctx.args.map((arg: string) => parser.parse(arg).evaluate(scope));
+            const to = parser.parse(ctx.to).evaluate(scope);
 
             const result = (
               (await readContract(config, {
@@ -151,6 +157,7 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
                 args,
               })) as any
             ).toString();
+            if (stale) return;
 
             setContext((prevContext) => ({
               ...prevContext,
@@ -165,8 +172,9 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
             });
           } else if (value.type === ValueFetchType.RPC_GET_BALANCE) {
             const ctx = value.data;
-            const arg = parser.parse(ctx.params[0]).evaluate({ context, inputs });
+            const arg = parser.parse(ctx.params[0]).evaluate(scope);
             const result = (await publicClient.getBalance({ address: arg })).toString();
+            if (stale) return;
 
             setContext((prevContext) => ({
               ...prevContext,
@@ -181,9 +189,11 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
             });
           }
         } catch (error) {
+          if (stale) return;
           console.warn(`Failed to fetch data for ${variable}`);
           console.error(error);
-          // update error state
+          // A failed read must not leave the previous token's value behind for validation.
+          setContext((prevContext) => ({ ...prevContext, [variable.split(".")[1]]: undefined }));
           setErrors((prevErrors) => {
             const errorMessage = value.data.errorMessage || `Failed to fetch data for [${variable}]`;
             const errorKey = variable.split(".")[1];
@@ -200,8 +210,13 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
       }
     };
 
-    updateContextValues();
-  }, [inputs, publicClient, touchedInputs]);
+    // Debounced: one read per typing pause, not one per keystroke.
+    const timer = setTimeout(updateContextValues, 300);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [inputs, publicClient, touchedInputs, safeAccount]);
 
   useEffect(() => {
     setContext((prevContext) => ({
@@ -228,7 +243,12 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
 
     for (const rule of inputValidations[name] || []) {
       if (rule.type === ValidationType.expression) {
-        const result = parser.parse(rule.value).evaluate({ context, inputs });
+        let result: unknown;
+        try {
+          result = parser.parse(rule.value).evaluate({ context, inputs });
+        } catch {
+          // e.g. bigIntGte on a value whose read failed: a rule that can't be evaluated fails.
+        }
         if (!result) errors.push({ id: rule.id, errorMessage: rule.errorMessage });
       }
       if (rule.type === ValidationType.regex) {
