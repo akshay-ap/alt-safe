@@ -31,7 +31,7 @@ const SafeDetails: React.FC<{ lookup: SafeLookup }> = ({ lookup: { storage, vers
     <Detail label="Owners">
       <Stack spacing={0.5}>
         {storage.owners?.map((owner) => (
-          <AccountAddress key={owner} address={owner} size="small" />
+          <AccountAddress key={owner} address={owner} size="small" showName />
         ))}
       </Stack>
     </Detail>

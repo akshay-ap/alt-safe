@@ -47,7 +47,7 @@ const ApprovalStatus: React.FC<ApprovalStatusProps> = ({
                 {approvals[owner] ? <CheckCircleIcon color="success" /> : <InfoOutlined color="info" />}
               </ListItemIcon>
               <ListItemText
-                primary={<AccountAddress address={owner} />}
+                primary={<AccountAddress address={owner} showName />}
                 secondary={approvals[owner] ? "Approved" : "Not Approved"}
               />
             </ListItem>
