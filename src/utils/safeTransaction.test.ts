@@ -1,9 +1,16 @@
+import { getBytecode, readContract } from "@wagmi/core";
 import { decodeFunctionData, getAddress, keccak256, toHex, zeroAddress } from "viem";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import multiSendCallOnlyAbi from "../abis/MultiSendCallOnly.json";
 import { type Transaction, TransactionType } from "../context/types";
 import { encodeMultiSend } from "./multisend";
-import { buildSafeTransaction, nonceWarning, type SafeTxSettings, safeTransactionToJson } from "./safeTransaction";
+import {
+  buildSafeTransaction,
+  nonceWarning,
+  prepareSafeTransaction,
+  type SafeTxSettings,
+  safeTransactionToJson,
+} from "./safeTransaction";
 import { SafeOperation } from "./utils";
 
 const address = (seed: string) => getAddress(keccak256(toHex(seed)).slice(0, 42));
@@ -58,6 +65,34 @@ describe("buildSafeTransaction", () => {
 
   it("rejects a batch when no MultiSendCallOnly address is known", () => {
     expect(() => buildSafeTransaction([action("a"), action("b")], settings, undefined)).toThrow("MultiSendCallOnly");
+  });
+});
+
+vi.mock("@wagmi/core", () => ({ getBytecode: vi.fn(), readContract: vi.fn(async () => "0xhash") }));
+vi.mock("../wagmi", () => ({ config: {} }));
+
+describe("prepareSafeTransaction", () => {
+  const safe = address("safe");
+
+  it("refuses a batch when MultiSendCallOnly has no code on the network", async () => {
+    vi.mocked(getBytecode).mockResolvedValueOnce(undefined);
+    await expect(prepareSafeTransaction(safe, [action("a"), action("b")], settings, MULTI_SEND)).rejects.toThrow(
+      "not deployed",
+    );
+    expect(readContract).not.toHaveBeenCalled();
+  });
+
+  it("hashes a batch when MultiSendCallOnly is deployed", async () => {
+    vi.mocked(getBytecode).mockResolvedValueOnce("0x6080");
+    const { safeTxHash } = await prepareSafeTransaction(safe, [action("a"), action("b")], settings, MULTI_SEND);
+    expect(safeTxHash).toBe("0xhash");
+    expect(getBytecode).toHaveBeenLastCalledWith({}, { address: MULTI_SEND });
+  });
+
+  it("does not look up code for a single direct call", async () => {
+    vi.mocked(getBytecode).mockClear();
+    await prepareSafeTransaction(safe, [action("a")], settings, undefined);
+    expect(getBytecode).not.toHaveBeenCalled();
   });
 });
 

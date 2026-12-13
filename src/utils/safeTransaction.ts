@@ -1,4 +1,4 @@
-import { readContract } from "@wagmi/core";
+import { getBytecode, readContract } from "@wagmi/core";
 import { type Address, encodeFunctionData } from "viem";
 import multiSendCallOnlyAbi from "../abis/MultiSendCallOnly.json";
 import safeAbi from "../abis/Safe.json";
@@ -77,6 +77,9 @@ export const prepareSafeTransaction = async (
   multiSendCallOnly: Address | undefined,
 ) => {
   const safeTx = buildSafeTransaction(transactions, settings, multiSendCallOnly);
+  // A delegatecall to an address without code succeeds and does nothing, so the batch would only spend the nonce.
+  if (safeTx.operation === SafeOperation.DELEGATE_CALL && !(await getBytecode(config, { address: safeTx.to })))
+    throw new Error(`MultiSendCallOnly is not deployed at ${safeTx.to} on this network, so actions can't be batched`);
   return { safeTx, safeTxHash: await readSafeTransactionHash(safeAccount, safeTx) };
 };
 
