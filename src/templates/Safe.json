@@ -38,11 +38,18 @@
           "errorMessage": "Invalid owner address"
         },
         {
+          "variable": "inputs.owner",
+          "type": "expression",
+          "id": "validate_not_owner",
+          "value": "not includesAddress(context.owners, inputs.owner)",
+          "errorMessage": "Already an owner of this Safe"
+        },
+        {
           "variable": "inputs._threshold",
-          "type": "regex",
+          "type": "expression",
           "id": "validate_threshold",
-          "value": "^\\d+$",
-          "errorMessage": "Threshold must be a positive integer"
+          "value": "inRange(inputs._threshold, 1, context.ownerCount + 1)",
+          "errorMessage": "Threshold must be between 1 and the number of owners after adding"
         }
       ],
       "onInputUpdate": [],
@@ -61,11 +68,6 @@
       "summaryView": "contractCall",
       "inputs": [
         {
-          "name": "prevOwner",
-          "label": "Previous Owner Address",
-          "type": "address"
-        },
-        {
           "name": "owner",
           "label": "Owner Address to Remove",
           "type": "address"
@@ -79,13 +81,6 @@
       "detailsView": [],
       "onUpdateValidations": [
         {
-          "variable": "inputs.prevOwner",
-          "type": "regex",
-          "id": "validate_address",
-          "value": "^0x[a-fA-F0-9]{40}$",
-          "errorMessage": "Invalid previous owner address"
-        },
-        {
           "variable": "inputs.owner",
           "type": "regex",
           "id": "validate_address",
@@ -93,18 +88,25 @@
           "errorMessage": "Invalid owner address"
         },
         {
+          "variable": "inputs.owner",
+          "type": "expression",
+          "id": "validate_owner",
+          "value": "includesAddress(context.owners, inputs.owner)",
+          "errorMessage": "Not an owner of this Safe"
+        },
+        {
           "variable": "inputs._threshold",
-          "type": "regex",
+          "type": "expression",
           "id": "validate_threshold",
-          "value": "^\\d+$",
-          "errorMessage": "Threshold must be a positive integer"
+          "value": "inRange(inputs._threshold, 1, context.ownerCount - 1)",
+          "errorMessage": "Threshold must be between 1 and the number of owners after removing"
         }
       ],
       "onInputUpdate": [],
       "onFinalize": {
         "to": "context.safeAddress",
         "value": "0",
-        "calldataArgs": ["inputs.prevOwner", "inputs.owner", "inputs._threshold"]
+        "calldataArgs": ["prevAddress(context.owners, inputs.owner)", "inputs.owner", "inputs._threshold"]
       }
     },
     {
@@ -115,11 +117,6 @@
       "functionSignature": "function swapOwner(address prevOwner, address oldOwner, address newOwner)",
       "summaryView": "contractCall",
       "inputs": [
-        {
-          "name": "prevOwner",
-          "label": "Previous Owner Address",
-          "type": "address"
-        },
         {
           "name": "oldOwner",
           "label": "Old Owner Address",
@@ -134,13 +131,6 @@
       "detailsView": [],
       "onUpdateValidations": [
         {
-          "variable": "inputs.prevOwner",
-          "type": "regex",
-          "id": "validate_address",
-          "value": "^0x[a-fA-F0-9]{40}$",
-          "errorMessage": "Invalid previous owner address"
-        },
-        {
           "variable": "inputs.oldOwner",
           "type": "regex",
           "id": "validate_address",
@@ -148,18 +138,32 @@
           "errorMessage": "Invalid old owner address"
         },
         {
+          "variable": "inputs.oldOwner",
+          "type": "expression",
+          "id": "validate_owner",
+          "value": "includesAddress(context.owners, inputs.oldOwner)",
+          "errorMessage": "Not an owner of this Safe"
+        },
+        {
           "variable": "inputs.newOwner",
           "type": "regex",
           "id": "validate_address",
           "value": "^0x[a-fA-F0-9]{40}$",
           "errorMessage": "Invalid new owner address"
+        },
+        {
+          "variable": "inputs.newOwner",
+          "type": "expression",
+          "id": "validate_not_owner",
+          "value": "not includesAddress(context.owners, inputs.newOwner)",
+          "errorMessage": "Already an owner of this Safe"
         }
       ],
       "onInputUpdate": [],
       "onFinalize": {
         "to": "context.safeAddress",
         "value": "0",
-        "calldataArgs": ["inputs.prevOwner", "inputs.oldOwner", "inputs.newOwner"]
+        "calldataArgs": ["prevAddress(context.owners, inputs.oldOwner)", "inputs.oldOwner", "inputs.newOwner"]
       }
     },
     {
@@ -180,10 +184,10 @@
       "onUpdateValidations": [
         {
           "variable": "inputs._threshold",
-          "type": "regex",
+          "type": "expression",
           "id": "validate_threshold",
-          "value": "^\\d+$",
-          "errorMessage": "Threshold must be a positive integer"
+          "value": "inRange(inputs._threshold, 1, context.ownerCount)",
+          "errorMessage": "Threshold must be between 1 and the number of owners"
         }
       ],
       "onInputUpdate": [],
@@ -215,6 +219,13 @@
           "id": "validate_address",
           "value": "^0x[a-fA-F0-9]{40}$",
           "errorMessage": "Invalid module address"
+        },
+        {
+          "variable": "inputs.module",
+          "type": "expression",
+          "id": "validate_not_enabled",
+          "value": "not includesAddress(context.modules, inputs.module)",
+          "errorMessage": "Module is already enabled"
         }
       ],
       "onInputUpdate": [],
@@ -233,11 +244,6 @@
       "summaryView": "contractCall",
       "inputs": [
         {
-          "name": "prevModule",
-          "label": "Previous Module Address",
-          "type": "address"
-        },
-        {
           "name": "module",
           "label": "Module Address",
           "type": "address"
@@ -246,25 +252,25 @@
       "detailsView": [],
       "onUpdateValidations": [
         {
-          "variable": "inputs.prevModule",
-          "type": "regex",
-          "id": "validate_address",
-          "value": "^0x[a-fA-F0-9]{40}$",
-          "errorMessage": "Invalid previous module address"
-        },
-        {
           "variable": "inputs.module",
           "type": "regex",
           "id": "validate_address",
           "value": "^0x[a-fA-F0-9]{40}$",
           "errorMessage": "Invalid module address"
+        },
+        {
+          "variable": "inputs.module",
+          "type": "expression",
+          "id": "validate_enabled",
+          "value": "includesAddress(context.modules, inputs.module)",
+          "errorMessage": "Module is not enabled on this Safe"
         }
       ],
       "onInputUpdate": [],
       "onFinalize": {
         "to": "context.safeAddress",
         "value": "0",
-        "calldataArgs": ["inputs.prevModule", "inputs.module"]
+        "calldataArgs": ["prevAddress(context.modules, inputs.module)", "inputs.module"]
       }
     },
     {
