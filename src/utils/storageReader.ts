@@ -113,8 +113,9 @@ export const fetchStorageData = async (accountAddress: Address, publicClient: Pu
     const [page, next] = (await contract.read.getModulesPaginated([start, 10n])) as [Address[], Address];
     storage.modules.push(...page);
     if (!page.length || isAddressEqual(next, SENTINEL_ADDRESS)) break;
-    if (storage.modules.length >= 1000) throw new Error("Safe reports more than 1000 modules");
     start = page[page.length - 1];
+    // A real Safe's module list never repeats; a contract whose list loops back would page forever.
+    if (storage.modules.indexOf(start) !== storage.modules.length - 1) throw new Error("Module list loops back on itself");
   }
 
   return { storage, accountCode };

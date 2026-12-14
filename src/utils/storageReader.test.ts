@@ -41,4 +41,19 @@ describe("fetchStorageData", () => {
     const { storage } = await fetchStorageData("0x00000000000000000000000000000000000000aa", clientFor(version));
     expect(storage.modules).toEqual(modules);
   });
+
+  it("stops on a contract whose module list loops back", async () => {
+    const looping = createPublicClient({
+      transport: custom({
+        async request({ method, params }) {
+          if (method === "eth_getStorageAt") return zeroHash;
+          if (method === "eth_getCode") return "0x00";
+          const { functionName } = decodeFunctionData({ abi: safeABI, data: params[0].data });
+          const result = functionName === "getOwners" ? [] : [modules.slice(0, 10), modules[0]];
+          return encodeFunctionResult({ abi: safeABI, functionName, result });
+        },
+      }),
+    });
+    await expect(fetchStorageData("0x00000000000000000000000000000000000000aa", looping)).rejects.toThrow("loops back");
+  });
 });
