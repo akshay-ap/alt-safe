@@ -19,6 +19,12 @@ const decode = (value: string): Record<string, unknown> => {
   throw new Error(NOT_SHARED);
 };
 
+// The Safe reads v 0/1 as contract/approved-hash signatures, so yParity-style ECDSA signatures need v 27/28.
+const withSafeV = (signature: Hex): Hex => {
+  const v = Number.parseInt(signature.slice(-2), 16);
+  return v < 27 ? `0x${signature.slice(2, -2)}${(v + 27).toString(16)}` : signature;
+};
+
 /**
  * Reads what an owner pasted back: a raw 65-byte signature or a shared signed transaction.
  * Each signer is recovered from the signature itself, so it cannot land on the wrong owner.
@@ -33,13 +39,13 @@ export const parseSignatures = async (
   const candidates = size(value) === 65 ? [value] : signaturesIn(decode(value), safeTransactionHash);
 
   return Promise.all(
-    candidates.map(async (data) => {
-      const signer =
-        typeof data === "string" && isHex(data) && size(data) === 65
-          ? await recoverAddress({ hash: safeTransactionHash, signature: data }).catch(() => undefined)
-          : undefined;
-      if (!signer || !owners.some((owner) => isAddressEqual(owner, signer))) throw new Error(BAD_SIGNATURE);
-      return { signer, data: data as string };
+    candidates.map(async (candidate) => {
+      const data = typeof candidate === "string" && isHex(candidate) && size(candidate) === 65 && withSafeV(candidate);
+      const signer = data
+        ? await recoverAddress({ hash: safeTransactionHash, signature: data }).catch(() => undefined)
+        : undefined;
+      if (!data || !signer || !owners.some((owner) => isAddressEqual(owner, signer))) throw new Error(BAD_SIGNATURE);
+      return { signer, data };
     }),
   );
 };
