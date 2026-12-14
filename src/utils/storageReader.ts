@@ -115,7 +115,8 @@ export const fetchStorageData = async (accountAddress: Address, publicClient: Pu
     if (!page.length || isAddressEqual(next, SENTINEL_ADDRESS)) break;
     start = page[page.length - 1];
     // A real Safe's module list never repeats; a contract whose list loops back would page forever.
-    if (storage.modules.indexOf(start) !== storage.modules.length - 1) throw new Error("Module list loops back on itself");
+    if (storage.modules.indexOf(start) !== storage.modules.length - 1)
+      throw new Error("Module list loops back on itself");
   }
 
   return { storage, accountCode };
