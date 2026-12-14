@@ -28,6 +28,7 @@ import {
 import { useAccount } from "wagmi";
 import fallbackHandlerABI from "../abis/CompatibilityFallbackHandler.json";
 import { useSafeWalletContext } from "../context/WalletContext";
+import { useViewOnly, VIEW_ONLY_HINT } from "../hooks/useViewOnly";
 import { COPY_FAILED, copyText } from "../utils/clipboard";
 import { config } from "../wagmi";
 import Title from "./common/Title";
@@ -35,6 +36,7 @@ import Title from "./common/Title";
 const SignMessage: React.FC = () => {
   const { safeAccount, safeStorage } = useSafeWalletContext();
   const account = useAccount();
+  const viewOnly = useViewOnly();
 
   const [message, setMessage] = useState<string>("");
   const [signatures, setSignatures] = useState<Record<Address, Signature>>({});
@@ -279,9 +281,18 @@ const SignMessage: React.FC = () => {
                 mt: 2,
               }}
             >
-              <Button variant="contained" onClick={handleSignMessage} disabled={!message || !account.address}>
+              <Button
+                variant="contained"
+                onClick={handleSignMessage}
+                disabled={!message || !account.address || viewOnly}
+              >
                 Sign with your wallet
               </Button>
+              {viewOnly && (
+                <Typography variant="caption" color="text.secondary" sx={{ ml: 1.5 }}>
+                  {VIEW_ONLY_HINT}
+                </Typography>
+              )}
             </Box>
           </Box>
 
