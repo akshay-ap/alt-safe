@@ -1,5 +1,5 @@
 import { getBytecode, readContract } from "@wagmi/core";
-import { type Address, encodeFunctionData } from "viem";
+import { type Address, encodeFunctionData, type Hex, type Log, type TransactionReceipt, toEventSelector } from "viem";
 import multiSendCallOnlyAbi from "../abis/MultiSendCallOnly.json";
 import safeAbi from "../abis/Safe.json";
 import type { Transaction } from "../context/types";
@@ -101,4 +101,24 @@ export const safeTransactionToJson = (tx: SafeTransactionParams, safeTransaction
     },
     null,
     2,
+  );
+
+const EXECUTION_FAILURE = toEventSelector("ExecutionFailure(bytes32,uint256)");
+
+/**
+ * A mined execTransaction can still fail: with safeTxGas or gasPrice set, the Safe emits
+ * ExecutionFailure instead of reverting, and the nonce is used up.
+ * Only the Safe's own logs count (the app calls the Safe directly), so a called contract can't fake one.
+ * txHash is in the data on v1.3.0 and an indexed topic from v1.4.1.
+ */
+export const executionFailed = (
+  receipt: Pick<TransactionReceipt, "status" | "to"> & { logs: Pick<Log, "address" | "topics" | "data">[] },
+  safeTxHash: Hex,
+) =>
+  receipt.status === "reverted" ||
+  receipt.logs.some(
+    (log) =>
+      log.topics[0] === EXECUTION_FAILURE &&
+      log.address.toLowerCase() === receipt.to?.toLowerCase() &&
+      (log.topics[1] ?? log.data.slice(0, 66)).toLowerCase() === safeTxHash.toLowerCase(),
   );

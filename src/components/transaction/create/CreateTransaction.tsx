@@ -29,7 +29,7 @@ import { STORAGE_KEY } from "../../../constants";
 import { useCreateTransactionContext } from "../../../context/CreateTransactionContext";
 import type { SafeTransactionDraft, Transaction } from "../../../context/types";
 import { type SafeTransactionInfo, useSafeWalletContext } from "../../../context/WalletContext";
-import { NONCE_LOADING_ERROR, prepareSafeTransaction } from "../../../utils/safeTransaction";
+import { executionFailed, NONCE_LOADING_ERROR, prepareSafeTransaction } from "../../../utils/safeTransaction";
 import { TOP_BAR_HEIGHT } from "../../app/NavigationBar";
 import PageHeader from "../../common/PageHeader";
 import LoadTransactionDialog from "../../dialogs/LoadTransactionDialog";
@@ -174,28 +174,28 @@ const CreateTransaction: React.FC = () => {
 
   const handleExecuted = async (hash: `0x${string}`) => {
     setTransactionHash(hash);
-    await updateStorage(hash);
     // Clean up draft if it was saved
     if (isEditingDraft && currentDraftId) {
       await deleteDraftTransaction(storage, currentDraftId);
       setCurrentDraftId(undefined);
       setIsEditingDraft(false);
     }
+    await updateStorage(hash);
   };
 
   const updateStorage = async (hash: `0x${string}`) => {
-    const safeTransactions = (await storage.getItem(STORAGE_KEY.SAFE_TRANSACTIONS)) as SafeTransactionInfo[];
-    const result = await publicClient?.getTransaction({ hash: hash });
-    if (safeTransaction && safeAccount) {
+    const receipt = await publicClient?.waitForTransactionReceipt({ hash }).catch(() => undefined);
+    if (safeTransaction && safeAccount && safeTransactionHash) {
       const safeTransactionInfo: SafeTransactionInfo = {
         safeAccount: safeAccount,
         chainId: account.chainId,
         safeTransactionParams: safeTransaction,
         transactionHash: hash,
-        status: "success",
-        blockNumber: result?.blockNumber,
-        blockHash: result?.blockHash,
+        status: receipt ? (executionFailed(receipt, safeTransactionHash) ? "failed" : "success") : "unknown",
+        blockNumber: receipt?.blockNumber,
+        blockHash: receipt?.blockHash,
       };
+      const safeTransactions = (await storage.getItem(STORAGE_KEY.SAFE_TRANSACTIONS)) as SafeTransactionInfo[];
       if (safeTransactions) {
         await storage.setItem(STORAGE_KEY.SAFE_TRANSACTIONS, [...safeTransactions, safeTransactionInfo]);
       } else {
@@ -443,8 +443,8 @@ const CreateTransaction: React.FC = () => {
                 signature={signature}
                 onViewDetails={handleViewSafeTransaction}
               />
-              {transactionHash ? (
-                <ExecuteCard executionHash={transactionHash} />
+              {transactionHash && safeTransactionHash ? (
+                <ExecuteCard executionHash={transactionHash} safeTxHash={safeTransactionHash} />
               ) : (
                 safeTransaction &&
                 safeTransactionHash && (
