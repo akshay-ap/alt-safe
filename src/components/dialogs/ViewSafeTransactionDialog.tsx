@@ -14,9 +14,13 @@ import {
 } from "@mui/material";
 import type React from "react";
 import { useState } from "react";
+import { concat, keccak256 } from "viem";
+import { useAccount } from "wagmi";
+import { useSafeWalletContext } from "../../context/WalletContext";
 import { COPY_FAILED, copyText } from "../../utils/clipboard";
 import { safeTransactionToJson } from "../../utils/safeTransaction";
-import type { SafeTransactionParams } from "../../utils/utils";
+import { type SafeTransactionParams, safeTxHashParts } from "../../utils/utils";
+import HexValue from "../common/HexValue";
 import SafeTransactionForm from "../common/SafeTransactionForm";
 import TransactionHash from "../common/TransactionHash";
 
@@ -34,6 +38,16 @@ const ViewSafeTransactionDialog: React.FC<ViewSafeTransactionDialogProps> = ({
   safeTransactionHash,
 }) => {
   const theme = useTheme();
+  const { safeAccount } = useSafeWalletContext();
+  const { chainId } = useAccount();
+  // What a hardware wallet shows for EIP-712, so signers can match it on the device.
+  // Shown only when they combine to the hash above, i.e. the open Safe and chain are the ones signed for.
+  const parts =
+    safeTransaction && safeAccount && chainId ? safeTxHashParts(safeTransaction, chainId, safeAccount) : undefined;
+  const hashParts =
+    parts && keccak256(concat(["0x1901", parts.domainHash, parts.messageHash])) === safeTransactionHash?.toLowerCase()
+      ? parts
+      : undefined;
 
   const [copyMessage, setCopyMessage] = useState<string>();
 
@@ -77,6 +91,20 @@ const ViewSafeTransactionDialog: React.FC<ViewSafeTransactionDialogProps> = ({
           >
             <TransactionHash hash={safeTransactionHash} />
           </Box>
+          {hashParts && (
+            <Box
+              sx={{ mt: 2, display: "grid", gridTemplateColumns: { sm: "140px 1fr" }, gap: 1, alignItems: "center" }}
+            >
+              <Typography variant="body2" color="text.secondary">
+                Domain hash
+              </Typography>
+              <HexValue value={hashParts.domainHash} noun="hash" />
+              <Typography variant="body2" color="text.secondary">
+                Message hash
+              </Typography>
+              <HexValue value={hashParts.messageHash} noun="hash" />
+            </Box>
+          )}
         </Paper>
 
         <Divider sx={{ my: 2, borderColor: theme.palette.divider }} />
