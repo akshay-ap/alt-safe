@@ -254,7 +254,7 @@ export const fetchApprovals = async (
       functionName: "approvedHashes",
       args: [owner, safeTransactionHash],
     });
-    approvalsStatus[owner] = isApproved === 1n; // Non-zero means approved
+    approvalsStatus[owner] = isApproved !== 0n; // Same check as the Safe's checkNSignatures
   }
 
   return approvalsStatus;
