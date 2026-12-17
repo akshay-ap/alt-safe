@@ -34,6 +34,7 @@ const Settings: React.FC = () => {
   const [editNameOpen, setEditNameOpen] = useState(false);
   const [editLabelsOpen, setEditLabelsOpen] = useState(false);
   const [safeName, setSafeName] = useState("");
+  const [nameDraft, setNameDraft] = useState("");
   const [safeLabels, setSafeLabels] = useState<string[]>([]);
   const [newLabel, setNewLabel] = useState("");
 
@@ -72,6 +73,11 @@ const Settings: React.FC = () => {
 
     if (newName !== undefined) setSafeName(newName);
     if (newLabels !== undefined) setSafeLabels(newLabels);
+  };
+
+  const saveName = () => {
+    handleSaveNameAndLabels(nameDraft);
+    setEditNameOpen(false);
   };
 
   const handleAddLabel = () => {
@@ -150,7 +156,14 @@ const Settings: React.FC = () => {
                     >
                       Name
                     </Typography>
-                    <IconButton size="small" onClick={() => setEditNameOpen(true)} sx={{ p: 0.5 }}>
+                    <IconButton
+                      size="small"
+                      onClick={() => {
+                        setNameDraft(safeName);
+                        setEditNameOpen(true);
+                      }}
+                      sx={{ p: 0.5 }}
+                    >
                       <EditIcon fontSize="small" />
                     </IconButton>
                   </Box>
@@ -227,20 +240,19 @@ const Settings: React.FC = () => {
             label="Safe Name"
             fullWidth
             variant="outlined"
-            value={safeName}
-            onChange={(e) => setSafeName(e.target.value)}
+            value={nameDraft}
+            onChange={(e) => setNameDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              e.preventDefault(); // else the Enter also clicks the edit button that gets focus back
+              saveName();
+            }}
             sx={{ mt: 2 }}
           />
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setEditNameOpen(false)}>Cancel</Button>
-          <Button
-            onClick={() => {
-              handleSaveNameAndLabels(safeName);
-              setEditNameOpen(false);
-            }}
-            variant="contained"
-          >
+          <Button onClick={saveName} variant="contained">
             Save
           </Button>
         </DialogActions>
