@@ -85,6 +85,20 @@ npm test
 npm run build
 ```
 
+## Verify a release
+
+Pushing a `v*` tag builds the app in GitHub Actions and publishes a release with `SHA256SUMS` (one line per file in
+`dist`), the `dist` archive and a signed build provenance attestation. The build is reproducible, so a deployed file
+can be checked against the release of the same commit:
+
+```bash
+curl -s https://alt-safe.vercel.app/ -o index.html
+grep " index.html$" SHA256SUMS && sha256sum index.html
+gh attestation verify index.html -R akshay-ap/alt-safe
+```
+
+Building the tag yourself (`npm ci && npm run build`, Node version as in the release run's log) gives the same hashes.
+
 ## Frameworks
 
 This app is built using the following frameworks:
