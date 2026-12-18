@@ -1,4 +1,4 @@
-import { createConfig } from "@wagmi/core";
+import { createConfig, switchChain } from "@wagmi/core";
 import type { Transport } from "viem";
 import {
   arbitrum,
@@ -49,12 +49,25 @@ const transports = Object.fromEntries(
   supportedChains.map((chain) => [chain.id, chainRpcTransport(chain.id)]),
 ) as Record<SupportedChainId, Transport>;
 
+// Read before createConfig, which writes the store as soon as it is created.
+const firstVisit = !localStorage.getItem("wagmi.store");
+
 export const config = createConfig({
   chains: supportedChains,
   // TODO: Walletconnect support walletConnect({ projectId: <project id> })
   connectors: [injected(), coinbaseWallet()],
   transports,
 });
+
+// First visit: open on the wallet's network instead of mainnet. Reading eth_chainId needs no connection;
+// switchChain without a connection only moves the app, and rejects chains the app doesn't support.
+if (firstVisit) {
+  config.connectors
+    .find((connector) => connector.id === "injected")
+    ?.getChainId()
+    .then((chainId) => switchChain(config, { chainId: chainId as SupportedChainId }))
+    .catch(() => {});
+}
 
 declare module "wagmi" {
   interface Register {
