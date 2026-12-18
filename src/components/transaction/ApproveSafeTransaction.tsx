@@ -1,4 +1,4 @@
-import { Alert, Button, CircularProgress } from "@mui/material";
+import { Alert, Button, CircularProgress, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { readContract, simulateContract } from "@wagmi/core";
 import type React from "react";
@@ -7,6 +7,7 @@ import { zeroAddress } from "viem";
 import { useAccount, useWriteContract } from "wagmi";
 import safe from "../../abis/Safe.json";
 import { useSafeWalletContext } from "../../context/WalletContext";
+import { useViewOnly, VIEW_ONLY_HINT } from "../../hooks/useViewOnly";
 import type { SafeTransactionParams } from "../../utils/utils";
 import { calculateSafeTransactionHash } from "../../utils/utils";
 import { config } from "../../wagmi";
@@ -18,6 +19,7 @@ const ApproveSafeTransactionForm: React.FC = () => {
   const { safeAccount, safeStorage } = useSafeWalletContext();
   const { chainId } = useAccount();
   const { writeContractAsync } = useWriteContract();
+  const viewOnly = useViewOnly();
 
   const initialTransaction: SafeTransactionParams = {
     to: "0x",
@@ -126,9 +128,14 @@ const ApproveSafeTransactionForm: React.FC = () => {
         onChange={handleChange} // Pass the change handler
       />
       <Grid size={12}>
-        <Button variant="contained" color="primary" onClick={handleApprove}>
+        <Button variant="contained" color="primary" onClick={handleApprove} disabled={viewOnly}>
           Approve
         </Button>
+        {viewOnly && (
+          <Typography variant="caption" color="text.secondary" sx={{ ml: 1.5 }}>
+            {VIEW_ONLY_HINT}
+          </Typography>
+        )}
       </Grid>
       {error && ( // Display error if it exists
         <Grid size={12}>
