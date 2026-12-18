@@ -1,7 +1,8 @@
 import type React from "react";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { type Address, isAddress, isAddressEqual, zeroAddress } from "viem"; // Import viem library for validation
-import { createStorage, useAccount, usePublicClient } from "wagmi";
+import { createStorage, useAccount, usePublicClient, useWatchContractEvent } from "wagmi";
+import safeAbi from "../abis/Safe.json";
 import { type FEATURES, STORAGE_KEY, WALLET_STORAGE_KEY } from "../constants";
 import { DEFAULT_SAFE_VERSION, getSafeDeployment, type SafeDeployment } from "../safe-contracts/addresses/addresses";
 import { fetchStorageData, type SafeStorage } from "../utils/storageReader";
@@ -109,6 +110,14 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     },
     [storage],
   );
+
+  // Every owner, threshold, module or nonce change emits an event on the Safe, whoever sent it.
+  useWatchContractEvent({
+    address: safeAccount,
+    abi: safeAbi,
+    enabled: !!safeAccount,
+    onLogs: () => safeAccount && loadStorage(safeAccount).catch(() => {}),
+  });
 
   const saveTokenList = async (list: TokenList[]) => {
     setTokenList(list);
