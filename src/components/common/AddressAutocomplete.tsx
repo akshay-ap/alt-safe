@@ -62,10 +62,10 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
     }
   };
 
-  const handleInputChange = (_event: any, newInputValue: string) => {
+  const handleInputChange = (_event: any, newInputValue: string, reason: string) => {
     setInputValue(newInputValue);
-    // For freeSolo, update the value immediately
-    if (freeSolo) {
+    // For freeSolo, update the value immediately. A "reset" puts the picked option's name in the box, not an address.
+    if (freeSolo && reason !== "reset") {
       onChange(newInputValue);
     }
   };

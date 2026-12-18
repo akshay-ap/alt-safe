@@ -40,15 +40,10 @@
                 {
                   "name": "USDT",
                   "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
-                }
-              ]
-            },
-            {
-              "chainId": 0,
-              "options": [
+                },
                 {
-                  "name": "USDT",
-                  "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+                  "name": "USDC",
+                  "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
                 }
               ]
             },
@@ -58,6 +53,105 @@
                 {
                   "name": "Test",
                   "value": "0x0B306BF915C4d645ff596e518fAf3F9669b97016"
+                }
+              ]
+            },
+            {
+              "chainId": 10,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"
+                }
+              ]
+            },
+            {
+              "chainId": 480,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1"
+                }
+              ]
+            },
+            {
+              "chainId": 4801,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x66145f38cBAC35Ca6F1Dfb4914dF98F1614aeA88"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+                }
+              ]
+            },
+            {
+              "chainId": 43114,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E"
+                }
+              ]
+            },
+            {
+              "chainId": 59141,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xFEce4462D57bD51A6A552365A011b95f0E16d9B7"
+                }
+              ]
+            },
+            {
+              "chainId": 59144,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff"
+                }
+              ]
+            },
+            {
+              "chainId": 84532,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+                }
+              ]
+            },
+            {
+              "chainId": 11155111,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+                }
+              ]
+            },
+            {
+              "chainId": 11155420,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x5fd84259d66Cd46123540766Be93DFE6D43130D7"
                 }
               ]
             }
@@ -180,15 +274,10 @@
                 {
                   "name": "USDT",
                   "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
-                }
-              ]
-            },
-            {
-              "chainId": 0,
-              "options": [
+                },
                 {
-                  "name": "USDT",
-                  "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+                  "name": "USDC",
+                  "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
                 }
               ]
             },
@@ -207,6 +296,100 @@
                 {
                   "name": "USDT",
                   "value": "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0"
+                },
+                {
+                  "name": "USDC",
+                  "value": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+                }
+              ]
+            },
+            {
+              "chainId": 10,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"
+                }
+              ]
+            },
+            {
+              "chainId": 480,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1"
+                }
+              ]
+            },
+            {
+              "chainId": 4801,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x66145f38cBAC35Ca6F1Dfb4914dF98F1614aeA88"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+                }
+              ]
+            },
+            {
+              "chainId": 43114,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E"
+                }
+              ]
+            },
+            {
+              "chainId": 59141,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xFEce4462D57bD51A6A552365A011b95f0E16d9B7"
+                }
+              ]
+            },
+            {
+              "chainId": 59144,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff"
+                }
+              ]
+            },
+            {
+              "chainId": 84532,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+                }
+              ]
+            },
+            {
+              "chainId": 11155420,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x5fd84259d66Cd46123540766Be93DFE6D43130D7"
                 }
               ]
             }
@@ -332,15 +515,10 @@
                 {
                   "name": "USDT",
                   "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
-                }
-              ]
-            },
-            {
-              "chainId": 0,
-              "options": [
+                },
                 {
-                  "name": "USDT",
-                  "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+                  "name": "USDC",
+                  "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
                 }
               ]
             },
@@ -359,6 +537,100 @@
                 {
                   "name": "USDT",
                   "value": "0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0"
+                },
+                {
+                  "name": "USDC",
+                  "value": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+                }
+              ]
+            },
+            {
+              "chainId": 10,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"
+                }
+              ]
+            },
+            {
+              "chainId": 480,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1"
+                }
+              ]
+            },
+            {
+              "chainId": 4801,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x66145f38cBAC35Ca6F1Dfb4914dF98F1614aeA88"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+                }
+              ]
+            },
+            {
+              "chainId": 43114,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E"
+                }
+              ]
+            },
+            {
+              "chainId": 59141,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xFEce4462D57bD51A6A552365A011b95f0E16d9B7"
+                }
+              ]
+            },
+            {
+              "chainId": 59144,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff"
+                }
+              ]
+            },
+            {
+              "chainId": 84532,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+                }
+              ]
+            },
+            {
+              "chainId": 11155420,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x5fd84259d66Cd46123540766Be93DFE6D43130D7"
                 }
               ]
             }
@@ -440,15 +712,10 @@
                 {
                   "name": "USDT",
                   "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
-                }
-              ]
-            },
-            {
-              "chainId": 0,
-              "options": [
+                },
                 {
-                  "name": "USDT",
-                  "value": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+                  "name": "USDC",
+                  "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
                 }
               ]
             },
@@ -458,6 +725,105 @@
                 {
                   "name": "Test",
                   "value": "0x0B306BF915C4d645ff596e518fAf3F9669b97016"
+                }
+              ]
+            },
+            {
+              "chainId": 10,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"
+                }
+              ]
+            },
+            {
+              "chainId": 480,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1"
+                }
+              ]
+            },
+            {
+              "chainId": 4801,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x66145f38cBAC35Ca6F1Dfb4914dF98F1614aeA88"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+                }
+              ]
+            },
+            {
+              "chainId": 43114,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E"
+                }
+              ]
+            },
+            {
+              "chainId": 59141,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0xFEce4462D57bD51A6A552365A011b95f0E16d9B7"
+                }
+              ]
+            },
+            {
+              "chainId": 59144,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x176211869cA2b568f2A7D4EE941E073a821EE1ff"
+                }
+              ]
+            },
+            {
+              "chainId": 84532,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+                }
+              ]
+            },
+            {
+              "chainId": 11155111,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238"
+                }
+              ]
+            },
+            {
+              "chainId": 11155420,
+              "options": [
+                {
+                  "name": "USDC",
+                  "value": "0x5fd84259d66Cd46123540766Be93DFE6D43130D7"
                 }
               ]
             }
