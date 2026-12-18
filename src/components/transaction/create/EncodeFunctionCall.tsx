@@ -2,8 +2,9 @@ import { Box, Button, Paper, TextField, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import type React from "react";
 import { useMemo, useState } from "react";
-import { type AbiFunction, type AbiParameter, encodeFunctionData, parseAbiItem } from "viem";
+import { type AbiFunction, type BaseError, encodeFunctionData, type Hex, isAddress, parseAbiItem } from "viem";
 import { type Transaction, TransactionType } from "../../../context/types";
+import { parseFunctionArg } from "../../../utils/functionArgs";
 
 interface EncodeFunctionCallProps {
   onAdd: (transaction: Transaction) => void;
@@ -60,52 +61,33 @@ const EncodeFunctionCall: React.FC<EncodeFunctionCallProps> = ({ onAdd, groupInf
     }));
   };
 
-  // Convert parameter value to appropriate type - follows Single Responsibility Principle
-  const convertParameterValue = (param: AbiParameter, value: string): any => {
-    if (param.type.includes("uint") || param.type.includes("int")) {
-      return BigInt(value);
-    }
-    if (param.type === "bool") {
-      return value.toLowerCase() === "true" || value === "1";
-    }
-    if (param.type.includes("bytes") && !value.startsWith("0x")) {
-      return `0x${value}`;
-    }
-    return value;
-  };
-
-  // Generate calldata - follows Single Responsibility Principle
-  const generateCalldata = (): string | null => {
-    if (!parsedAbiItem) return null;
-
+  // Encode on every change so Add is only enabled for a call that encodes.
+  const encoded = useMemo((): { data?: Hex; error?: string } => {
+    if (!parsedAbiItem) return {};
     try {
-      const args = parsedAbiItem.inputs.map((input, index) => {
-        const value = formData.parameters[index];
-        return convertParameterValue(input, value);
-      });
-
-      return encodeFunctionData({
-        abi: [parsedAbiItem],
-        functionName: parsedAbiItem.name,
-        args,
-      });
+      const args = parsedAbiItem.inputs.map((input, index) =>
+        parseFunctionArg(input, formData.parameters[index] ?? ""),
+      );
+      return { data: encodeFunctionData({ abi: [parsedAbiItem], functionName: parsedAbiItem.name, args }) };
     } catch (error) {
-      console.error("Failed to generate calldata:", error);
-      return null;
+      return { error: (error as BaseError).shortMessage ?? (error as Error).message };
     }
-  };
+  }, [parsedAbiItem, formData.parameters]);
+
+  const toInvalid = formData.to !== "" && !isAddress(formData.to);
+  const valueInvalid = !/^\d+$/.test(formData.value);
+  const canAdd = !!encoded.data && isAddress(formData.to) && !valueInvalid;
 
   // Handle form submission - follows Single Responsibility Principle
   const handleSubmit = () => {
-    const calldata = generateCalldata();
-
+    if (!canAdd || !encoded.data) return;
     const transaction: Transaction = {
       type: TransactionType.CONTRACT_CALL,
       groupName: groupInfo.name,
       actionName: `${parsedAbiItem?.name || "Function Call"}`,
       to: formData.to as `0x${string}`,
       value: formData.value,
-      data: calldata as `0x${string}`,
+      data: encoded.data,
     };
 
     onAdd(transaction);
@@ -138,6 +120,8 @@ const EncodeFunctionCall: React.FC<EncodeFunctionCallProps> = ({ onAdd, groupInf
             label="Contract Address"
             placeholder="0x..."
             value={formData.to}
+            error={toInvalid}
+            helperText={toInvalid ? "Enter a valid address (check the checksum)" : undefined}
             onChange={(e) => handleInputChange("to", e.target.value)}
           />
         </Grid>
@@ -146,7 +130,8 @@ const EncodeFunctionCall: React.FC<EncodeFunctionCallProps> = ({ onAdd, groupInf
           <TextField
             fullWidth
             label="Value (wei)"
-            helperText="Native token sent with the call, in wei."
+            error={valueInvalid}
+            helperText={valueInvalid ? "Enter a whole number of wei" : "Native token sent with the call, in wei."}
             type="number"
             value={formData.value}
             onChange={(e) => handleInputChange("value", e.target.value)}
@@ -180,7 +165,7 @@ const EncodeFunctionCall: React.FC<EncodeFunctionCallProps> = ({ onAdd, groupInf
                       placeholder={`Enter ${input.type} value`}
                       value={formData.parameters[index] || ""}
                       onChange={(e) => handleParameterChange(index, e.target.value)}
-                      helperText={`Type: ${input.type}`}
+                      helperText={`Type: ${input.type}${/\]$|^tuple/.test(input.type) ? ', as a JSON array, e.g. ["1", "2"]' : ""}`}
                     />
                   </Grid>
                 ))}
@@ -189,8 +174,24 @@ const EncodeFunctionCall: React.FC<EncodeFunctionCallProps> = ({ onAdd, groupInf
           </Grid>
         )}
       </Grid>
-      <Box sx={{ px: 3, py: 2, borderTop: 1, borderColor: "divider", display: "flex", justifyContent: "flex-end" }}>
-        <Button variant="contained" onClick={handleSubmit} disabled={!parsedAbiItem}>
+      <Box
+        sx={{
+          px: 3,
+          py: 2,
+          borderTop: 1,
+          borderColor: "divider",
+          display: "flex",
+          gap: 2,
+          alignItems: "center",
+          justifyContent: "flex-end",
+        }}
+      >
+        {encoded.error && Object.keys(formData.parameters).length > 0 && (
+          <Typography variant="body2" color="error">
+            {encoded.error}
+          </Typography>
+        )}
+        <Button variant="contained" onClick={handleSubmit} disabled={!canAdd}>
           Add to batch
         </Button>
       </Box>
