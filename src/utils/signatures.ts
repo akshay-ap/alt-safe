@@ -1,6 +1,7 @@
 import { type Address, type Hex, isAddress, isAddressEqual, isHex, recoverAddress, size } from "viem";
 import { importTransactionsFromHex } from "../api/api";
 import type { ImportData, ImportSignedData } from "../context/types";
+import { buildSafeTransaction } from "./safeTransaction";
 import { calculateSafeTransactionHash, type SafeSignature } from "./utils";
 
 const NOT_HEX = "Paste a signature or a signed transaction. Both start with 0x.";
@@ -61,7 +62,7 @@ const isUint = (value: unknown) => typeof value === "string" && /^\d+$/.test(val
  */
 export const parseSharedTransaction = (
   input: string,
-  safe: { address: Address; chainId: number; nonce: bigint },
+  safe: { address: Address; chainId: number; nonce: bigint; multiSendCallOnly: Address | undefined },
 ): ImportData => {
   const value = clean(input);
   if (!isHex(value) || value === "0x")
@@ -98,6 +99,21 @@ export const parseSharedTransaction = (
   }
   if (safeTransaction.nonce < safe.nonce)
     throw new Error("This transaction's nonce has already been used by the Safe.");
+  // The summary is only the sharer's description, so it must rebuild to exactly the call that is signed.
+  const { to, value: amount, data: callData, operation, ...settings } = safeTransaction;
+  let rebuilt: ReturnType<typeof buildSafeTransaction> | undefined;
+  try {
+    rebuilt = buildSafeTransaction(data.transactions as ImportData["transactions"], settings, safe.multiSendCallOnly);
+  } catch {}
+  if (
+    !rebuilt ||
+    !isAddressEqual(rebuilt.to, to) ||
+    rebuilt.value !== amount ||
+    rebuilt.data.toLowerCase() !== callData.toLowerCase() ||
+    rebuilt.operation !== Number(operation)
+  ) {
+    throw new Error("The actions shown do not match the transaction that would be signed. Do not sign it.");
+  }
   return { ...(data as ImportData), safeTransaction };
 };
 
