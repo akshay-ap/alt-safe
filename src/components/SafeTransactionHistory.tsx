@@ -58,15 +58,21 @@ const SafeTransactionHistory: React.FC = () => {
   const [transactions, setTransactions] = useState<SafeTransactionInfo[]>([]);
   const [searchAddress, setSearchAddress] = useState<string>("");
   const [searchChainId, setSearchChainId] = useState<number | "">("");
-  const { storage } = useSafeWalletContext();
+  const { storage, safeAccount } = useSafeWalletContext();
   const chains = useChains();
 
   useEffect(() => {
     (async () => {
       const stored = (await storage.getItem(STORAGE_KEY.SAFE_TRANSACTIONS)) as SafeTransactionInfo[] | null;
-      setTransactions(stored ?? []);
+      // Stored in execution order; show the newest first.
+      setTransactions([...(stored ?? [])].reverse());
     })();
   }, [storage]);
+
+  // Start on the open Safe's transactions; clearing the filter shows every Safe.
+  useEffect(() => {
+    setSearchAddress(safeAccount ?? "");
+  }, [safeAccount]);
 
   const filtered = transactions.filter((transaction) => matches(transaction, searchAddress, searchChainId));
   const chainIds = [...new Set(transactions.map((transaction) => transaction.chainId))];
