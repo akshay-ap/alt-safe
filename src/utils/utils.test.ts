@@ -1,7 +1,17 @@
+import { readContract } from "@wagmi/core";
 import { concat, getAddress, keccak256, maxUint256, toHex, zeroAddress } from "viem";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { encodeMultiSend } from "./multisend";
-import { calculateSafeTransactionHash, getShortAddress, parseSalt, SafeOperation, safeTxHashParts } from "./utils";
+import {
+  calculateSafeTransactionHash,
+  fetchApprovals,
+  getShortAddress,
+  parseSalt,
+  SafeOperation,
+  safeTxHashParts,
+} from "./utils";
+
+vi.mock("@wagmi/core");
 
 const randomAddress = () => getAddress(keccak256(toHex(Math.random().toString())).slice(0, 42));
 
@@ -71,5 +81,31 @@ describe("safeTxHashParts", () => {
     const { domainHash, messageHash } = safeTxHashParts(tx, 11155111, safe);
     const safeTxHash = calculateSafeTransactionHash(tx, safe, 11155111);
     expect(keccak256(concat(["0x1901", domainHash, messageHash]))).toBe(safeTxHash);
+  });
+});
+
+describe("fetchApprovals", () => {
+  const safe = randomAddress();
+  const hash = keccak256("0x01");
+  const [approver, other, signer] = [randomAddress(), randomAddress(), randomAddress()];
+  // approvedHashes(owner, hash) as the Safe stores it: approveHash writes 1, nothing else writes.
+  const stored: Record<string, bigint> = { [approver]: 1n, [other]: 2n };
+
+  it("reads approvedHashes(owner, hash) on the Safe and counts any non-zero value as approved", async () => {
+    vi.mocked(readContract).mockImplementation(async (_config, { address, functionName, args }: any) => {
+      expect([address, functionName, args[1]]).toEqual([safe, "approvedHashes", hash]);
+      return stored[args[0]] ?? 0n;
+    });
+
+    expect(await fetchApprovals([approver, other, signer], hash, safe)).toEqual({
+      [approver]: true,
+      [other]: true,
+      [signer]: false,
+    });
+  });
+
+  it("rejects when a read fails instead of reporting the owner as not approved", async () => {
+    vi.mocked(readContract).mockRejectedValueOnce(new Error("rpc down"));
+    await expect(fetchApprovals([approver], hash, safe)).rejects.toThrow("rpc down");
   });
 });
