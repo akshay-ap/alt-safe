@@ -44,6 +44,8 @@ type CreateSafeState = {
   proxyCreationCodeError?: string;
   error: string | undefined;
   safeCreationTxHash: string | undefined;
+  /** The address the submitted creation tx deploys; unlike proxyAddress it never follows later edits. */
+  createdSafeAddress: Address | undefined;
   isCreating: boolean;
 
   // Name and Labels
@@ -135,6 +137,7 @@ export const CreateSafeProvider: React.FC<CreateSafeProviderProps> = ({ children
   const [isAlreadyDeployed, setIsAlreadyDeployed] = useState<boolean>(false);
   const [error, setError] = useState<string>();
   const [safeCreationTxHash, setSafeCreationTxHash] = useState<string>();
+  const [createdSafeAddress, setCreatedSafeAddress] = useState<Address>();
   const [isCreating, setIsCreating] = useState<boolean>(false);
   const [proxyCreationCode, setProxyCreationCode] = useState<`0x${string}`>();
   const [proxyCreationCodeError, setProxyCreationCodeError] = useState<string>();
@@ -279,6 +282,7 @@ export const CreateSafeProvider: React.FC<CreateSafeProviderProps> = ({ children
       }
 
       const txHash = await writeContract(config, result.request);
+      setCreatedSafeAddress(newSafeAddress);
       setSafeCreationTxHash(txHash);
 
       // Store the Safe account
@@ -332,6 +336,7 @@ export const CreateSafeProvider: React.FC<CreateSafeProviderProps> = ({ children
     proxyCreationCodeError,
     error,
     safeCreationTxHash,
+    createdSafeAddress,
     isCreating,
     safeName,
     safeLabels,

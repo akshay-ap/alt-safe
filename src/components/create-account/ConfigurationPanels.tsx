@@ -1,5 +1,5 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import { Accordion, AccordionDetails, AccordionSummary, Divider, Paper, Stack, Typography } from "@mui/material";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Divider, Paper, Stack, Typography } from "@mui/material";
 import type React from "react";
 import { useCreateSafeContext } from "../../context/CreateSafeContext";
 import FallbackHandlerPanel from "./panels/FallbackHandlerPanel";
@@ -12,6 +12,17 @@ import VersionPanel from "./panels/VersionPanel";
 
 /** Each panel renders its own heading; this only frames it. */
 const Section: React.FC<{ children: React.ReactNode }> = ({ children }) => <Paper variant="outlined">{children}</Paper>;
+
+/** Freezes the setup once Create is clicked: `inert` also blocks the div-based threshold Select a disabled fieldset misses. */
+const LockWhenSubmitted: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { isCreating, safeCreationTxHash } = useCreateSafeContext();
+  const locked = isCreating || !!safeCreationTxHash;
+  return (
+    <Box inert={locked} sx={{ opacity: locked ? 0.6 : 1 }}>
+      {children}
+    </Box>
+  );
+};
 
 const AdvancedSettings: React.FC = () => {
   const {
@@ -61,14 +72,16 @@ const AdvancedSettings: React.FC = () => {
 export const NameSection: React.FC = () => {
   const { safeName, setSafeName, safeLabels, setSafeLabels } = useCreateSafeContext();
   return (
-    <Section>
-      <NameLabelsPanel
-        safeName={safeName}
-        setSafeName={setSafeName}
-        safeLabels={safeLabels}
-        setSafeLabels={setSafeLabels}
-      />
-    </Section>
+    <LockWhenSubmitted>
+      <Section>
+        <NameLabelsPanel
+          safeName={safeName}
+          setSafeName={setSafeName}
+          safeLabels={safeLabels}
+          setSafeLabels={setSafeLabels}
+        />
+      </Section>
+    </LockWhenSubmitted>
   );
 };
 
@@ -76,15 +89,17 @@ const ConfigurationPanels: React.FC = () => {
   const { owners, setOwners, threshold, setThreshold } = useCreateSafeContext();
 
   return (
-    <Stack spacing={2}>
-      <Section>
-        <VersionPanel />
-      </Section>
-      <Section>
-        <OwnersPanel owners={owners} setOwners={setOwners} threshold={threshold} setThreshold={setThreshold} />
-      </Section>
-      <AdvancedSettings />
-    </Stack>
+    <LockWhenSubmitted>
+      <Stack spacing={2}>
+        <Section>
+          <VersionPanel />
+        </Section>
+        <Section>
+          <OwnersPanel owners={owners} setOwners={setOwners} threshold={threshold} setThreshold={setThreshold} />
+        </Section>
+        <AdvancedSettings />
+      </Stack>
+    </LockWhenSubmitted>
   );
 };
 

@@ -42,7 +42,7 @@ const describeReceipt = (isSuccess: boolean, isError: boolean) => {
 };
 
 const Submitted: React.FC<{ hash: `0x${string}` }> = ({ hash }) => {
-  const { proxyAddress } = useCreateSafeContext();
+  const { createdSafeAddress } = useCreateSafeContext();
   const { setSafeAccount } = useSafeWalletContext();
   const navigate = useNavigate();
   const { isLoading, isSuccess, isError } = useWaitForTransactionReceipt({ hash });
@@ -54,11 +54,11 @@ const Submitted: React.FC<{ hash: `0x${string}` }> = ({ hash }) => {
         {status.text}
       </Alert>
       <TransactionHash hash={hash} short showExplorer />
-      {isSuccess && proxyAddress && (
+      {isSuccess && createdSafeAddress && (
         <Button
           variant="contained"
           onClick={() => {
-            setSafeAccount(proxyAddress);
+            setSafeAccount(createdSafeAddress);
             navigate("/safe-info");
           }}
         >
@@ -78,10 +78,12 @@ const SafePreview: React.FC = () => {
     isAlreadyDeployed,
     error,
     safeCreationTxHash,
+    createdSafeAddress,
     handleCreateSafe,
     isCreating,
   } = useCreateSafeContext();
   const hasValidInitData = initData !== "0x";
+  const shownAddress = createdSafeAddress ?? proxyAddress;
 
   return (
     <Paper variant="outlined" sx={{ p: 2.5 }}>
@@ -93,8 +95,8 @@ const SafePreview: React.FC = () => {
       <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
         Your Safe will be deployed at
       </Typography>
-      {proxyAddress && hasValidInitData ? (
-        <AccountAddress address={proxyAddress} />
+      {shownAddress && hasValidInitData ? (
+        <AccountAddress address={shownAddress} />
       ) : (
         <Typography variant="body2" color="warning.main">
           {proxyCreationCodeError ?? "Fix the owners and settings to see the address."}
