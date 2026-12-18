@@ -1,11 +1,12 @@
 import { getBytecode, readContract } from "@wagmi/core";
-import { decodeFunctionData, getAddress, keccak256, toHex, zeroAddress } from "viem";
+import { decodeFunctionData, getAddress, keccak256, toEventSelector, toHex, zeroAddress } from "viem";
 import { describe, expect, it, vi } from "vitest";
 import multiSendCallOnlyAbi from "../abis/MultiSendCallOnly.json";
 import { type Transaction, TransactionType } from "../context/types";
 import { encodeMultiSend } from "./multisend";
 import {
   buildSafeTransaction,
+  executionFailed,
   nonceWarning,
   prepareSafeTransaction,
   type SafeTxSettings,
@@ -133,5 +134,44 @@ describe("safeTransactionToJson", () => {
       nonce: "7",
       safeTransactionHash: hash,
     });
+  });
+});
+
+describe("executionFailed", () => {
+  const SAFE_TX_HASH = keccak256(toHex("safe tx"));
+  const OTHER_HASH = keccak256(toHex("other"));
+  const failure = toEventSelector("ExecutionFailure(bytes32,uint256)");
+  const success = toEventSelector("ExecutionSuccess(bytes32,uint256)");
+  const SAFE = address("safe");
+  const log = (topics: [`0x${string}`, ...`0x${string}`[]], data: `0x${string}` = "0x", from = SAFE) => ({
+    address: from,
+    topics,
+    data,
+  });
+  const receipt = (logs: ReturnType<typeof log>[], status: "success" | "reverted" = "success") => ({
+    status,
+    to: SAFE,
+    logs,
+  });
+
+  it("is false for ExecutionSuccess", () => {
+    expect(executionFailed(receipt([log([success, SAFE_TX_HASH])]), SAFE_TX_HASH)).toBe(false);
+  });
+
+  it("finds ExecutionFailure with txHash indexed (v1.4.1+) or in data (v1.3.0)", () => {
+    expect(executionFailed(receipt([log([failure, SAFE_TX_HASH])]), SAFE_TX_HASH)).toBe(true);
+    expect(executionFailed(receipt([log([failure], `${SAFE_TX_HASH}${"0".repeat(64)}`)]), SAFE_TX_HASH)).toBe(true);
+  });
+
+  it("ignores ExecutionFailure of another Safe transaction", () => {
+    expect(executionFailed(receipt([log([failure, OTHER_HASH])]), SAFE_TX_HASH)).toBe(false);
+  });
+
+  it("ignores ExecutionFailure emitted by another contract", () => {
+    expect(executionFailed(receipt([log([failure, SAFE_TX_HASH], "0x", address("other"))]), SAFE_TX_HASH)).toBe(false);
+  });
+
+  it("is true for a reverted receipt", () => {
+    expect(executionFailed(receipt([], "reverted"), SAFE_TX_HASH)).toBe(true);
   });
 });

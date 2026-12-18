@@ -116,10 +116,11 @@ const AggregateSignaturesAndExecute: React.FC = () => {
         </Box>
       )}
 
-      {activeStep === 2 && transactionHash && (
+      {activeStep === 2 && transactionHash && importedTransaction && (
         <Paper elevation={0} variant="outlined" sx={{ p: 3 }}>
           <ExecutionCompleteStep
             transactionHash={transactionHash}
+            safeTransactionHash={importedTransaction.safeTransactionHash}
             onReset={() => {
               setTransactionHash(undefined);
               setImportedTransaction(undefined);
