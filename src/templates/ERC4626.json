@@ -35,13 +35,43 @@
       "inputs": [
         {
           "name": "tokenAddress",
-          "type": "address",
-          "label": "Token Address (Asset)"
+          "type": "selectOneWithFreeSoloAddress",
+          "label": "Token Address (Asset)",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "DAI",
+                  "value": "0x6B175474E89094C44Da98b954EedeAC495271d0F"
+                },
+                {
+                  "name": "USDS",
+                  "value": "0xdC035D45d973E3EC169d2276DDab16f1e407384F"
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "spender",
           "label": "Vault Address (Spender)",
-          "type": "address"
+          "type": "selectOneWithFreeSoloAddress",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "sDAI (Savings DAI)",
+                  "value": "0x83F20F44975D03b1b09e64809B757c47f942BEeA"
+                },
+                {
+                  "name": "sUSDS (Savings USDS)",
+                  "value": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD"
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "value",
@@ -174,7 +204,22 @@
         {
           "name": "vaultAddress",
           "label": "Vault Address",
-          "type": "address"
+          "type": "selectOneWithFreeSoloAddress",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "sDAI (Savings DAI)",
+                  "value": "0x83F20F44975D03b1b09e64809B757c47f942BEeA"
+                },
+                {
+                  "name": "sUSDS (Savings USDS)",
+                  "value": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD"
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "assets",
@@ -310,7 +355,22 @@
         {
           "name": "vaultAddress",
           "label": "Vault Address",
-          "type": "address"
+          "type": "selectOneWithFreeSoloAddress",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "sDAI (Savings DAI)",
+                  "value": "0x83F20F44975D03b1b09e64809B757c47f942BEeA"
+                },
+                {
+                  "name": "sUSDS (Savings USDS)",
+                  "value": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD"
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "assets",
@@ -435,7 +495,22 @@
         {
           "name": "vaultAddress",
           "label": "Vault Address",
-          "type": "address"
+          "type": "selectOneWithFreeSoloAddress",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "sDAI (Savings DAI)",
+                  "value": "0x83F20F44975D03b1b09e64809B757c47f942BEeA"
+                },
+                {
+                  "name": "sUSDS (Savings USDS)",
+                  "value": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD"
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "shares",
@@ -566,7 +641,22 @@
         {
           "name": "vaultAddress",
           "label": "Vault Address",
-          "type": "address"
+          "type": "selectOneWithFreeSoloAddress",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "sDAI (Savings DAI)",
+                  "value": "0x83F20F44975D03b1b09e64809B757c47f942BEeA"
+                },
+                {
+                  "name": "sUSDS (Savings USDS)",
+                  "value": "0xa3931d71877C0E7a3148CB7Eb4463524FEc27fbD"
+                }
+              ]
+            }
+          ]
         },
         {
           "name": "shares",
