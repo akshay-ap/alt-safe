@@ -72,7 +72,7 @@ const Owners: React.FC = () => {
     <Stack divider={<Box sx={{ borderTop: `1px solid ${color.hairline}` }} />}>
       {safeStorage.owners.map((owner) => (
         <Box key={owner} sx={{ px: 2.5, py: 1.5 }}>
-          <AccountAddress address={owner} size="small" showExplorer />
+          <AccountAddress address={owner} size="small" showExplorer showName />
         </Box>
       ))}
     </Stack>

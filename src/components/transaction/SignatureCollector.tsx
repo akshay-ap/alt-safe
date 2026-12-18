@@ -237,7 +237,7 @@ const SignatureCollector: React.FC<{
         {owners.map((owner) => (
           <Stack key={owner} direction="row" spacing={1} sx={{ py: 0.75, alignItems: "center" }}>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <AccountAddress address={owner} short />
+              <AccountAddress address={owner} short showName />
             </Box>
             {chip[statusOf(owner)]}
           </Stack>
