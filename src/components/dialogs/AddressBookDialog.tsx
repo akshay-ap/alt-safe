@@ -32,6 +32,7 @@ import { isAddress } from "viem";
 import { useAccount } from "wagmi";
 import { type AddressBookEntry, useAddressBook } from "../../context/AddressBookContext";
 import { ALL_CHAINS, chainLabel } from "../../utils/addressBookChain";
+import { toAddressBookCsv } from "../../utils/addressBookCsv";
 import AccountAddress from "../common/AccountAddress";
 
 const ChainField: React.FC<{
@@ -151,10 +152,7 @@ const AddressBookDialog: React.FC<AddressBookDialogProps> = ({ open, onClose }) 
       return;
     }
 
-    const csvContent = [
-      "address,name,Chainid",
-      ...addressBook.map((entry) => `${entry.address},${entry.name},${entry.chainId}`),
-    ].join("\n");
+    const csvContent = toAddressBookCsv(addressBook);
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");

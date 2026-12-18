@@ -131,9 +131,10 @@ const ExistingSafeAccounts: React.FC = () => {
     if (!file) return;
     const result = parseAddressBookCsv(await file.text());
     if (!result.ok) return setNotice({ severity: "error", message: result.error });
-    await importEntries(result.entries);
-    const count = result.entries.length;
-    setNotice({ severity: "success", message: `Imported ${count} address${count === 1 ? "" : "es"}.` });
+    const skipped = await importEntries(result.entries);
+    const count = result.entries.length - skipped;
+    const note = skipped ? ` Skipped ${skipped} already saved or reusing a saved name.` : "";
+    setNotice({ severity: "success", message: `Imported ${count} address${count === 1 ? "" : "es"}.${note}` });
   };
 
   // Safes usable on the active network come first.
