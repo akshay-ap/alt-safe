@@ -54,7 +54,7 @@ const DebugViewToggle: React.FC = () => {
   );
 };
 
-const ClearDataButton: React.FC = () => {
+export const ClearDataButton: React.FC = () => {
   const [confirming, setConfirming] = useState(false);
 
   const clear = () => {
