@@ -1,9 +1,15 @@
 import { Box, Button, TextField, Typography } from "@mui/material";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import type { Address } from "viem";
+import { type Address, isAddress, maxUint256, zeroAddress } from "viem";
 import { useCreateTransactionContext } from "../../../context/CreateTransactionContext";
 import { nonceWarning } from "../../../utils/safeTransaction";
+
+const isUint = (value: string) => /^\d+$/.test(value) && BigInt(value) <= maxUint256;
+const WHOLE_NUMBER = "Enter a whole number, 0 or more.";
+const INVALID_ADDRESS = "Enter a valid address, or leave empty for the default.";
+// Empty means the default, the zero address.
+const isRefundAddress = (value: string) => value === "" || isAddress(value);
 
 const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) => {
   const {
@@ -22,12 +28,12 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
     setRefundTokenAddress,
   } = useCreateTransactionContext();
 
-  const [newNonce, setNewNonce] = useState<bigint>(nonce);
-  const [newGasPrice, setNewGasPrice] = useState<bigint>(gasPrice);
-  const [newBaseGas, setNewBaseGas] = useState<bigint>(baseGas);
-  const [newSafeTxGas, setNewSafeTxGas] = useState<bigint>(safeTxGas);
-  const [newRefundTokenAddress, setNewRefundTokenAddress] = useState<Address>(refundTokenAddress);
-  const [newRefundToAddress, setNewRefundToAddress] = useState<Address>(refundToAddress);
+  const [newNonce, setNewNonce] = useState(nonce.toString());
+  const [newGasPrice, setNewGasPrice] = useState(gasPrice.toString());
+  const [newBaseGas, setNewBaseGas] = useState(baseGas.toString());
+  const [newSafeTxGas, setNewSafeTxGas] = useState(safeTxGas.toString());
+  const [newRefundTokenAddress, setNewRefundTokenAddress] = useState<string>(refundTokenAddress);
+  const [newRefundToAddress, setNewRefundToAddress] = useState<string>(refundToAddress);
 
   // Track if user has manually edited fields
   const hasUserEditedNonce = useRef(false);
@@ -38,25 +44,25 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
   // Only sync with context if user hasn't manually edited
   useEffect(() => {
     if (!hasUserEditedNonce.current) {
-      setNewNonce(nonce);
+      setNewNonce(nonce.toString());
     }
   }, [nonce]);
 
   useEffect(() => {
     if (!hasUserEditedGasPrice.current) {
-      setNewGasPrice(gasPrice);
+      setNewGasPrice(gasPrice.toString());
     }
   }, [gasPrice]);
 
   useEffect(() => {
     if (!hasUserEditedBaseGas.current) {
-      setNewBaseGas(baseGas);
+      setNewBaseGas(baseGas.toString());
     }
   }, [baseGas]);
 
   useEffect(() => {
     if (!hasUserEditedSafeTxGas.current) {
-      setNewSafeTxGas(safeTxGas);
+      setNewSafeTxGas(safeTxGas.toString());
     }
   }, [safeTxGas]);
 
@@ -68,13 +74,22 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
     setNewRefundToAddress(refundToAddress);
   }, [refundToAddress]);
 
+  const nonceValid = isUint(newNonce);
+  const gasPriceValid = isUint(newGasPrice);
+  const baseGasValid = isUint(newBaseGas);
+  const safeTxGasValid = isUint(newSafeTxGas);
+  const refundTokenValid = isRefundAddress(newRefundTokenAddress);
+  const refundToValid = isRefundAddress(newRefundToAddress);
+  const allValid = nonceValid && gasPriceValid && baseGasValid && safeTxGasValid && refundTokenValid && refundToValid;
+  const nonceHint = nonceValid ? nonceWarning(BigInt(newNonce), onChainNonce) : undefined;
+
   const handleSave = () => {
-    setNonce(newNonce);
-    setGasPrice(newGasPrice);
-    setSafeTxGas(newSafeTxGas);
-    setBaseGas(newBaseGas);
-    setRefundTokenAddress(newRefundTokenAddress);
-    setRefundToAddress(newRefundToAddress);
+    setNonce(BigInt(newNonce));
+    setGasPrice(BigInt(newGasPrice));
+    setSafeTxGas(BigInt(newSafeTxGas));
+    setBaseGas(BigInt(newBaseGas));
+    setRefundTokenAddress((newRefundTokenAddress || zeroAddress) as Address);
+    setRefundToAddress((newRefundToAddress || zeroAddress) as Address);
 
     // Reset edit flags after saving
     hasUserEditedNonce.current = false;
@@ -86,22 +101,22 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
 
   const handleNonceChange = (value: string) => {
     hasUserEditedNonce.current = true;
-    setNewNonce(BigInt(value));
+    setNewNonce(value.trim());
   };
 
   const handleGasPriceChange = (value: string) => {
     hasUserEditedGasPrice.current = true;
-    setNewGasPrice(BigInt(value));
+    setNewGasPrice(value.trim());
   };
 
   const handleBaseGasChange = (value: string) => {
     hasUserEditedBaseGas.current = true;
-    setNewBaseGas(BigInt(value));
+    setNewBaseGas(value.trim());
   };
 
   const handleSafeTxGasChange = (value: string) => {
     hasUserEditedSafeTxGas.current = true;
-    setNewSafeTxGas(BigInt(value));
+    setNewSafeTxGas(value.trim());
   };
 
   return (
@@ -126,12 +141,13 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
         id="nonce-input"
         fullWidth
         label="Nonce"
-        value={newNonce.toString()}
+        value={newNonce}
         onChange={(e) => handleNonceChange(e.target.value)}
         size="small"
-        helperText={nonceWarning(newNonce, onChainNonce) ?? "Set custom nonce."}
+        error={!nonceValid}
+        helperText={nonceValid ? (nonceHint ?? "Set custom nonce.") : WHOLE_NUMBER}
         slotProps={{
-          formHelperText: { sx: nonceWarning(newNonce, onChainNonce) ? { color: "warning.main" } : undefined },
+          formHelperText: { sx: nonceHint ? { color: "warning.main" } : undefined },
         }}
       />
 
@@ -139,30 +155,33 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
         id="gas-price-input"
         fullWidth
         label="Gas Price"
-        value={newGasPrice.toString()}
+        value={newGasPrice}
         onChange={(e) => handleGasPriceChange(e.target.value)}
         size="small"
-        helperText="Set a custom gas price."
+        error={!gasPriceValid}
+        helperText={gasPriceValid ? "Set a custom gas price." : WHOLE_NUMBER}
       />
 
       <TextField
         id="base-gas-input"
         fullWidth
         label="Base gas"
-        value={newBaseGas.toString()}
+        value={newBaseGas}
         onChange={(e) => handleBaseGasChange(e.target.value)}
         size="small"
-        helperText="Set a custom base gas."
+        error={!baseGasValid}
+        helperText={baseGasValid ? "Set a custom base gas." : WHOLE_NUMBER}
       />
 
       <TextField
         id="safeTx-gas-input"
         fullWidth
         label="Safe Tx gas"
-        value={newSafeTxGas.toString()}
+        value={newSafeTxGas}
         onChange={(e) => handleSafeTxGasChange(e.target.value)}
         size="small"
-        helperText="Set a custom safeTx gas."
+        error={!safeTxGasValid}
+        helperText={safeTxGasValid ? "Set a custom safeTx gas." : WHOLE_NUMBER}
       />
 
       <TextField
@@ -170,10 +189,15 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
         fullWidth
         label="Refund Token Address"
         value={newRefundTokenAddress}
-        onChange={(e) => setNewRefundTokenAddress(e.target.value as Address)}
+        onChange={(e) => setNewRefundTokenAddress(e.target.value.trim())}
         placeholder="0x... (default: ETH)"
         size="small"
-        helperText="Token address for transaction fee refunds. Default is ETH (0x0000000000000000000000000000000000000000)."
+        error={!refundTokenValid}
+        helperText={
+          refundTokenValid
+            ? "Token address for transaction fee refunds. Default is ETH (0x0000000000000000000000000000000000000000)."
+            : INVALID_ADDRESS
+        }
       />
 
       <TextField
@@ -181,14 +205,26 @@ const TransactionParamsForm: React.FC<{ onSaved?: () => void }> = ({ onSaved }) 
         fullWidth
         label="Refund To Address"
         value={newRefundToAddress}
-        onChange={(e) => setNewRefundToAddress(e.target.value as Address)}
+        onChange={(e) => setNewRefundToAddress(e.target.value.trim())}
         placeholder="0x... (default: tx.origin)"
         size="small"
-        helperText="Address to receive transaction fee refunds. Default is the transaction originator."
+        error={!refundToValid}
+        helperText={
+          refundToValid
+            ? "Address to receive transaction fee refunds. Default is the transaction originator."
+            : INVALID_ADDRESS
+        }
       />
 
       <Box sx={{ display: "flex", gap: 2, mt: 2 }}>
-        <Button id="save-params-button" variant="contained" color="primary" onClick={handleSave} sx={{ flex: 1 }}>
+        <Button
+          id="save-params-button"
+          variant="contained"
+          color="primary"
+          onClick={handleSave}
+          disabled={!allValid}
+          sx={{ flex: 1 }}
+        >
           Save
         </Button>
       </Box>
