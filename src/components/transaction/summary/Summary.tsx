@@ -1,3 +1,5 @@
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
 import CancelIcon from "@mui/icons-material/Cancel";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
@@ -7,6 +9,7 @@ import {
   IconButton,
   List,
   ListItemText,
+  Stack,
   Typography,
 } from "@mui/material";
 import type React from "react";
@@ -17,6 +20,7 @@ interface SummaryProps {
   transactions: Transaction[];
   safeTransactionHash?: `0x${string}`;
   handleDeleteTransaction: (id: number) => void;
+  handleMoveTransaction?: (from: number, to: number) => void;
   viewOnly?: boolean;
   expanded?: boolean;
 }
@@ -24,6 +28,7 @@ interface SummaryProps {
 const Summary: React.FC<SummaryProps> = ({
   transactions,
   handleDeleteTransaction,
+  handleMoveTransaction,
   viewOnly = false,
   expanded = false,
 }) => {
@@ -88,22 +93,37 @@ const Summary: React.FC<SummaryProps> = ({
           <AccordionDetails sx={{ px: 2, py: 1, position: "relative" }}>
             <TransactionCard transaction={transaction} />
             {!viewOnly && (
-              <IconButton
-                size="small"
-                aria-label={`Remove ${transaction.actionName} from the batch`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDeleteTransaction(index);
-                }}
-                sx={{
-                  position: "absolute",
-                  top: 8,
-                  right: 8,
-                }}
-                color="error"
-              >
-                <CancelIcon fontSize="small" />
-              </IconButton>
+              <Stack direction="row" sx={{ position: "absolute", top: 8, right: 8 }}>
+                {handleMoveTransaction && index > 0 && (
+                  <IconButton
+                    size="small"
+                    aria-label={`Move ${transaction.actionName} up`}
+                    onClick={() => handleMoveTransaction(index, index - 1)}
+                  >
+                    <ArrowUpwardIcon fontSize="small" />
+                  </IconButton>
+                )}
+                {handleMoveTransaction && index < transactions.length - 1 && (
+                  <IconButton
+                    size="small"
+                    aria-label={`Move ${transaction.actionName} down`}
+                    onClick={() => handleMoveTransaction(index, index + 1)}
+                  >
+                    <ArrowDownwardIcon fontSize="small" />
+                  </IconButton>
+                )}
+                <IconButton
+                  size="small"
+                  aria-label={`Remove ${transaction.actionName} from the batch`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteTransaction(index);
+                  }}
+                  color="error"
+                >
+                  <CancelIcon fontSize="small" />
+                </IconButton>
+              </Stack>
             )}
           </AccordionDetails>
         </Accordion>

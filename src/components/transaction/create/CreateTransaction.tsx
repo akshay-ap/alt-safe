@@ -154,6 +154,19 @@ const CreateTransaction: React.FC = () => {
     setViewDialogOpen(true);
   };
 
+  const handleMoveTransaction = (from: number, to: number) => {
+    const updatedTransactions = [...transactions];
+    updatedTransactions.splice(to, 0, ...updatedTransactions.splice(from, 1));
+
+    setSignature(undefined);
+    setSafeTransactionHash(undefined);
+    setSafeTransaction(undefined);
+    setTransactions(updatedTransactions);
+    if (isEditingDraft) {
+      setHasUnsavedChanges(true);
+    }
+  };
+
   const handleDeleteTransaction = async (id: number) => {
     const updatedTransactions = transactions.filter((_, index) => index !== id);
 
@@ -405,6 +418,7 @@ const CreateTransaction: React.FC = () => {
                 <TransactionSummaryPanel
                   transactions={transactions}
                   handleDeleteTransaction={handleDeleteTransaction}
+                  handleMoveTransaction={handleMoveTransaction}
                   isMobile={isMobile}
                   isSummaryExpanded={isSummaryExpanded}
                   toggleSummaryExpanded={toggleSummaryExpanded}
