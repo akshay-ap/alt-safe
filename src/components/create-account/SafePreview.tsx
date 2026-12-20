@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useWaitForTransactionReceipt } from "wagmi";
 import { useCreateSafeContext } from "../../context/CreateSafeContext";
 import { useSafeWalletContext } from "../../context/WalletContext";
+import { nonCanonicalSetup } from "../../safe-contracts/deploymentOptions";
 import AccountAddress from "../common/AccountAddress";
 import TransactionHash from "../common/TransactionHash";
 import InitDataDialog from "./InitDataDialog";
@@ -20,8 +21,27 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 );
 
 const Summary: React.FC = () => {
-  const { owners, threshold, salt, modules, deploymentOptions, deploymentId, useSingletonL2 } = useCreateSafeContext();
+  const {
+    owners,
+    threshold,
+    salt,
+    modules,
+    deploymentOptions,
+    deploymentId,
+    deployment,
+    useSingletonL2,
+    singleton,
+    singletonL2,
+    fallbackHandler,
+    setupModulesAddress,
+  } = useCreateSafeContext();
   const version = deploymentOptions.find((option) => option.id === deploymentId)?.label;
+  const changed = nonCanonicalSetup(deployment, useSingletonL2, {
+    singleton: useSingletonL2 ? singletonL2 : singleton,
+    fallbackHandler,
+    setupModulesAddress,
+    hasModules: modules.length > 0,
+  });
 
   return (
     <Box>
@@ -31,6 +51,16 @@ const Summary: React.FC = () => {
       </Row>
       <Row label="Modules">{modules.length || "None"}</Row>
       <Row label="Salt nonce">{salt.toString()}</Row>
+      {changed.length > 0 && (
+        <Alert severity="warning" sx={{ mt: 1 }}>
+          Not the official {version} contracts. Deploy only if you trust these addresses.
+          {changed.map(([label, address]) => (
+            <Row key={label} label={label}>
+              {address || "Not set"}
+            </Row>
+          ))}
+        </Alert>
+      )}
     </Box>
   );
 };
