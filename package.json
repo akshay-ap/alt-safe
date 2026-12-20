@@ -30,7 +30,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.5",
-    "viem": "^2.58.10",
+    "viem": "^2.58.13",
     "wagmi": "^3.7.12"
   },
   "devDependencies": {
