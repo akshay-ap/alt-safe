@@ -23,7 +23,7 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
-    "@tanstack/react-query": "5.108.2",
+    "@tanstack/react-query": "5.108.7",
     "@wagmi/core": "^3.6.7",
     "date-fns": "^4.4.0",
     "expr-eval-fork": "^3.0.3",
