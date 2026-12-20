@@ -10,6 +10,7 @@ import Summary from "./Summary";
 interface TransactionSummaryPanelProps {
   transactions: Transaction[];
   handleDeleteTransaction: (id: number) => void;
+  handleMoveTransaction?: (from: number, to: number) => void;
   viewOnly?: boolean;
   isMobile: boolean;
   isSummaryExpanded?: boolean;
@@ -20,6 +21,7 @@ interface TransactionSummaryPanelProps {
 const TransactionSummaryPanel: React.FC<TransactionSummaryPanelProps> = ({
   transactions,
   handleDeleteTransaction,
+  handleMoveTransaction,
   viewOnly = false,
   isMobile,
   isSummaryExpanded,
@@ -70,6 +72,7 @@ const TransactionSummaryPanel: React.FC<TransactionSummaryPanelProps> = ({
           viewOnly={viewOnly}
           transactions={transactions}
           handleDeleteTransaction={handleDeleteTransaction}
+          handleMoveTransaction={handleMoveTransaction}
           expanded={true}
         />
       </Box>
