@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { getSafeDeployment, SafeVersion } from "./addresses/addresses";
-import { findDeploymentOption, getDeploymentOptions } from "./deploymentOptions";
+import { getSafeDeployment, SAFE_MODULE_SETUP_ADDRESS, SafeVersion } from "./addresses/addresses";
+import { findDeploymentOption, getDeploymentOptions, nonCanonicalSetup } from "./deploymentOptions";
 
 const SEPOLIA = 11155111;
 const OP_SEPOLIA = 11155420;
@@ -21,5 +21,36 @@ describe("getDeploymentOptions", () => {
 describe("findDeploymentOption", () => {
   it("returns undefined for an unknown id", () => {
     expect(findDeploymentOption(getDeploymentOptions(SEPOLIA), "0.0.0" as SafeVersion)).toBeUndefined();
+  });
+});
+
+describe("nonCanonicalSetup", () => {
+  const deployment = getSafeDeployment(SafeVersion.V1_4_1, SEPOLIA);
+  const official = {
+    singleton: deployment.singletonL2.toLowerCase(),
+    fallbackHandler: deployment.fallbackHandler,
+    setupModulesAddress: SAFE_MODULE_SETUP_ADDRESS,
+    hasModules: true,
+  };
+  const other = "0x000000000000000000000000000000000000dEaD";
+
+  it("accepts the official addresses in any letter case", () => {
+    expect(nonCanonicalSetup(deployment, true, official)).toEqual([]);
+  });
+
+  it("lists every changed address and checks the singleton of the chosen kind", () => {
+    expect(
+      nonCanonicalSetup(deployment, false, { ...official, fallbackHandler: "", setupModulesAddress: other }),
+    ).toEqual([
+      ["Singleton", official.singleton],
+      ["Fallback handler", ""],
+      ["Module setup", other],
+    ]);
+  });
+
+  it("ignores the module setup address when no modules are enabled", () => {
+    expect(nonCanonicalSetup(deployment, true, { ...official, setupModulesAddress: other, hasModules: false })).toEqual(
+      [],
+    );
   });
 });
