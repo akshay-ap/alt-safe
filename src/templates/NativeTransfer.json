@@ -44,8 +44,8 @@
           "variable": "inputs.amount",
           "type": "regex",
           "id": "validate_amount",
-          "value": "^\\d+(\\.\\d{1,18})?$",
-          "errorMessage": "Amount must be a positive integer"
+          "value": "^\\d+$",
+          "errorMessage": "Amount must be a whole number of wei"
         }
       ],
       "onInputUpdate": [

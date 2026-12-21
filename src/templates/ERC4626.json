@@ -45,7 +45,7 @@
         },
         {
           "name": "value",
-          "label": "Token Amount",
+          "label": "Token Amount (in base units)",
           "type": "text"
         }
       ],
@@ -131,8 +131,8 @@
           "variable": "inputs.value",
           "type": "regex",
           "id": "validate_balance_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Token amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Token amount must be a whole number of base units"
         }
       ],
       "onFinalize": {
@@ -178,7 +178,7 @@
         },
         {
           "name": "assets",
-          "label": "Asset Amount",
+          "label": "Asset Amount (in base units)",
           "type": "text"
         },
         {
@@ -272,8 +272,8 @@
           "variable": "inputs.assets",
           "type": "regex",
           "id": "validate_assets_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Asset amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Asset amount must be a whole number of base units"
         },
         {
           "variable": "inputs.assets",
@@ -314,7 +314,7 @@
         },
         {
           "name": "assets",
-          "label": "Asset Amount to Withdraw",
+          "label": "Asset Amount to Withdraw (in base units)",
           "type": "text"
         },
         {
@@ -389,8 +389,8 @@
           "variable": "inputs.assets",
           "type": "regex",
           "id": "validate_assets_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Asset amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Asset amount must be a whole number of base units"
         },
         {
           "variable": "inputs.assets",
@@ -439,7 +439,7 @@
         },
         {
           "name": "shares",
-          "label": "Shares to Mint",
+          "label": "Shares to Mint (in base units)",
           "type": "text"
         },
         {
@@ -520,8 +520,8 @@
           "variable": "inputs.shares",
           "type": "regex",
           "id": "validate_shares_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Shares amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Shares amount must be a whole number of base units"
         },
         {
           "variable": "inputs.shares",
@@ -570,7 +570,7 @@
         },
         {
           "name": "shares",
-          "label": "Shares to Redeem",
+          "label": "Shares to Redeem (in base units)",
           "type": "text"
         },
         {
@@ -681,8 +681,8 @@
           "variable": "inputs.shares",
           "type": "regex",
           "id": "validate_shares_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Shares amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Shares amount must be a whole number of base units"
         },
         {
           "variable": "inputs.shares",

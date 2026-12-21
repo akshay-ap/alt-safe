@@ -70,7 +70,7 @@
         },
         {
           "name": "value",
-          "label": "Token amount",
+          "label": "Token amount (in base units)",
           "type": "text"
         }
       ],
@@ -133,8 +133,8 @@
           "variable": "inputs.value",
           "type": "regex",
           "id": "validate_balance_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Token amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Token amount must be a whole number of base units"
         }
       ],
       "onFinalize": {
@@ -219,7 +219,7 @@
         },
         {
           "name": "value",
-          "label": "Token amount",
+          "label": "Token amount (in base units)",
           "type": "text"
         }
       ],
@@ -293,8 +293,8 @@
           "variable": "inputs.value",
           "type": "regex",
           "id": "validate_balance_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Token amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Token amount must be a whole number of base units"
         }
       ],
       "onFinalize": {
@@ -475,7 +475,7 @@
         },
         {
           "name": "value",
-          "label": "Token amount",
+          "label": "Token amount (in base units)",
           "type": "text"
         }
       ],
@@ -543,8 +543,8 @@
           "variable": "inputs.value",
           "type": "regex",
           "id": "validate_balance_number",
-          "value": "^\\d+(\\.\\d+)?$",
-          "errorMessage": "Token amount should be a number"
+          "value": "^\\d+$",
+          "errorMessage": "Token amount must be a whole number of base units"
         }
       ],
       "onFinalize": {
