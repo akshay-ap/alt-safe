@@ -32,7 +32,6 @@ const SafeRow: React.FC<SafeRowProps> = ({ safe, onOpen, onSettings, onRemove })
   const { switchChain, isPending } = useSwitchChain();
   const isOnActiveChain = safe.chainIds.includes(chainId);
   const firstChain = chains.find((chain) => safe.chainIds.includes(chain.id));
-  const chainNames = safe.chainIds.map((id) => chains.find((chain) => chain.id === id)?.name ?? `Chain ${id}`);
 
   return (
     <Box
@@ -48,9 +47,22 @@ const SafeRow: React.FC<SafeRowProps> = ({ safe, onOpen, onSettings, onRemove })
       <Stack spacing={0.75} sx={{ flex: 1, minWidth: 0 }}>
         <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
           <Typography variant="subtitle2">{safe.name || "Unnamed Safe"}</Typography>
-          {chainNames.map((name) => (
-            <Chip key={name} size="small" variant="outlined" label={name} />
-          ))}
+          {safe.chainIds.map((id) => {
+            const chain = chains.find((c) => c.id === id);
+            // A chip of another supported network switches to it, so any network of a multi-chain Safe is one click away.
+            const canSwitch = chain && id !== chainId && !isPending;
+            return (
+              <Chip
+                key={id}
+                size="small"
+                variant="outlined"
+                color={id === chainId ? "primary" : "default"}
+                label={chain?.name ?? `Chain ${id}`}
+                title={canSwitch ? `Switch to ${chain.name}` : undefined}
+                onClick={canSwitch ? () => switchChain({ chainId: chain.id }) : undefined}
+              />
+            );
+          })}
           {safe.labels?.map((label) => (
             <Chip key={label} size="small" label={label} />
           ))}
