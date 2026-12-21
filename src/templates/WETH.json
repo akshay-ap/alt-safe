@@ -52,7 +52,7 @@
         },
         {
           "name": "payableAmount",
-          "label": "ETH Amount to Wrap",
+          "label": "ETH Amount to Wrap (in wei)",
           "type": "text"
         }
       ],
@@ -99,8 +99,8 @@
           "variable": "inputs.payableAmount",
           "type": "regex",
           "id": "validate_amount_format",
-          "value": "^\\d+(\\.\\d{1,18})?$",
-          "errorMessage": "Amount must be a valid number with up to 18 decimal places"
+          "value": "^\\d+$",
+          "errorMessage": "Amount must be a whole number of wei"
         },
         {
           "variable": "inputs.payableAmount",
@@ -168,7 +168,7 @@
         },
         {
           "name": "withdrawAmount",
-          "label": "WETH Amount to Unwrap",
+          "label": "WETH Amount to Unwrap (in wei)",
           "type": "text"
         }
       ],
@@ -222,8 +222,8 @@
           "variable": "inputs.withdrawAmount",
           "type": "regex",
           "id": "validate_amount_format",
-          "value": "^\\d+(\\.\\d{1,18})?$",
-          "errorMessage": "Amount must be a valid number with up to 18 decimal places"
+          "value": "^\\d+$",
+          "errorMessage": "Amount must be a whole number of wei"
         },
         {
           "variable": "inputs.withdrawAmount",
