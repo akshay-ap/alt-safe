@@ -8,12 +8,15 @@ import { useDeploymentAvailability } from "../../../safe-contracts/useDeployment
 
 const OptionLabel: React.FC<{ option: DeploymentOption; available: boolean | undefined; chainName: string }> = ({
   option,
+  available,
+  chainName,
 }) => (
   <Box sx={{ py: 1 }}>
     <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", rowGap: 0.5 }}>
       <Typography variant="subtitle2">{option.label}</Typography>
       {option.id === DEFAULT_SAFE_VERSION && <Chip size="small" label="Default" />}
     </Stack>
+    {available === false && <Typography variant="caption">Not deployed on {chainName}</Typography>}
   </Box>
 );
 
