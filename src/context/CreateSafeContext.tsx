@@ -1,4 +1,4 @@
-import { simulateContract, writeContract } from "@wagmi/core";
+import { getBytecode, simulateContract, writeContract } from "@wagmi/core";
 import type React from "react";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { type Address, isAddress, maxUint256, zeroAddress } from "viem";
@@ -261,6 +261,12 @@ export const CreateSafeProvider: React.FC<CreateSafeProviderProps> = ({ children
     setError(undefined);
 
     try {
+      // Safe v1.3.0 accepts a delegatecall to an address without code, so the Safe would be created without its modules.
+      if (modules.length > 0 && !(await getBytecode(config, { address: setupModulesAddress }))) {
+        setError("The Setup Modules Address has no contract on this network, so the modules would not be enabled.");
+        return;
+      }
+
       const safeSingleton = useSingletonL2 ? singletonL2 : singleton;
 
       // Create the Safe
