@@ -5,6 +5,7 @@ import safeAbi from "../abis/Safe.json";
 import type { Transaction } from "../context/types";
 import { config } from "../wagmi";
 import { encodeMultiSend } from "./multisend";
+import { assertSettingsAreContracts } from "./safeSettings";
 import { SafeOperation, type SafeTransactionParams } from "./utils";
 
 export type SafeTxSettings = Pick<
@@ -80,6 +81,7 @@ export const prepareSafeTransaction = async (
   // A delegatecall to an address without code succeeds and does nothing, so the batch would only spend the nonce.
   if (safeTx.operation === SafeOperation.DELEGATE_CALL && !(await getBytecode(config, { address: safeTx.to })))
     throw new Error(`MultiSendCallOnly is not deployed at ${safeTx.to} on this network, so actions can't be batched`);
+  await assertSettingsAreContracts(safeAccount, transactions);
   return { safeTx, safeTxHash: await readSafeTransactionHash(safeAccount, safeTx) };
 };
 

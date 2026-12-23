@@ -196,7 +196,7 @@
     {
       "name": "Enable Module",
       "display": {
-        "description": "Enable a module for the Safe"
+        "description": "Enable a module for the Safe. A module can move the Safe's funds without any owner signature, so only enable a trusted, audited contract."
       },
       "functionSignature": "function enableModule(address module)",
       "summaryView": "contractCall",
@@ -270,7 +270,7 @@
     {
       "name": "Set Guard",
       "display": {
-        "description": "Set a guard contract for the Safe"
+        "description": "Set a guard contract for the Safe. A guard checks every transaction and a faulty one can block the Safe for good, so only use a trusted, audited contract. The zero address removes it."
       },
       "functionSignature": "function setGuard(address guard)",
       "summaryView": "contractCall",

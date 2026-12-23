@@ -94,6 +94,12 @@ describe("prepareSafeTransaction", () => {
     await prepareSafeTransaction(safe, [action("a")], settings, undefined);
     expect(getBytecode).not.toHaveBeenCalled();
   });
+
+  it("refuses to set a guard without code", async () => {
+    vi.mocked(getBytecode).mockResolvedValueOnce(undefined);
+    const setGuard = { ...action("guard", "0", `0xe19a9dd9${"1".padStart(64, "0")}`), to: safe };
+    await expect(prepareSafeTransaction(safe, [setGuard], settings, undefined)).rejects.toThrow("not a contract");
+  });
 });
 
 describe("buildSafeTransaction nonce", () => {
