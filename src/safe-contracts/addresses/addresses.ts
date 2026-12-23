@@ -72,6 +72,15 @@ const CHAIN_OVERRIDES: Partial<Record<SafeVersion, Record<number, SafeDeployment
 export const getSafeDeployment = (version: SafeVersion, chainId: number): SafeDeployment =>
   CHAIN_OVERRIDES[version]?.[chainId] ?? CANONICAL_DEPLOYMENTS[version];
 
+const OFFICIAL_DEPLOYMENTS: [string, SafeDeployment][] = [
+  ...Object.entries(CANONICAL_DEPLOYMENTS),
+  [SafeVersion.V1_3_0, SAFE_1_3_0_EIP155],
+];
+
+/** The Safe version whose official contract of this kind has the address; undefined when none does. */
+export const officialVersionOf = (contract: keyof SafeDeployment, address: string): string | undefined =>
+  OFFICIAL_DEPLOYMENTS.find(([, deployment]) => deployment[contract].toLowerCase() === address.toLowerCase())?.[0];
+
 /** SafeModuleSetup from safe-4337-module v0.3.0; enables modules via delegatecall during setup on any Safe version. */
 export const SAFE_MODULE_SETUP_ADDRESS: Address = "0x2dd68b007B46fBe91B9A7c3EDa5A7a1063cB5b47";
 

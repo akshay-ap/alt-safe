@@ -1,6 +1,8 @@
 import { Box, Divider, Paper, Stack, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import type React from "react";
+import { zeroAddress } from "viem";
+import { officialVersionOf } from "../../safe-contracts/addresses/addresses";
 import type { SafeStorage as SafeStorageType } from "../../utils/storageReader";
 import AccountAddress from "./AccountAddress";
 
@@ -24,6 +26,29 @@ const StorageField: React.FC<StorageFieldProps> = ({ label, value, isLast = fals
       </Typography>
       <Box sx={{ pl: 0.5 }}>{value}</Box>
     </Box>
+  );
+};
+
+const singletonVersion = (address: string) => {
+  const l2Version = officialVersionOf("singletonL2", address);
+  return l2Version ? `${l2Version} (L2)` : officialVersionOf("singleton", address);
+};
+
+const OfficialAddress: React.FC<{ address?: `0x${string}`; versionOf: (address: string) => string | undefined }> = ({
+  address,
+  versionOf,
+}) => {
+  if (!address || address === zeroAddress) return <AccountAddress address={address} />;
+  const version = versionOf(address);
+  return (
+    <>
+      <AccountAddress address={address} />
+      <Typography variant="caption" sx={{ display: "block", color: version ? "text.secondary" : "warning.main" }}>
+        {version
+          ? `Official Safe v${version} contract`
+          : "Not recognized as an official Safe contract. Make sure you trust it."}
+      </Typography>
+    </>
   );
 };
 
@@ -131,9 +156,20 @@ const ViewSafeStorage: React.FC<{
               height: "100%",
             }}
           >
-            <StorageField label="Safe Singleton" value={<AccountAddress address={safeStorage.singleton} />} />
+            <StorageField
+              label="Safe Singleton"
+              value={<OfficialAddress address={safeStorage.singleton} versionOf={singletonVersion} />}
+            />
 
-            <StorageField label="Fallbackhandler" value={<AccountAddress address={safeStorage.fallbackHandler} />} />
+            <StorageField
+              label="Fallbackhandler"
+              value={
+                <OfficialAddress
+                  address={safeStorage.fallbackHandler}
+                  versionOf={(address) => officialVersionOf("fallbackHandler", address)}
+                />
+              }
+            />
 
             <StorageField
               label="Threshold"

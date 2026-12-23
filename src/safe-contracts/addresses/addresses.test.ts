@@ -4,6 +4,7 @@ import {
   CANONICAL_DEPLOYMENTS,
   DEFAULT_SAFE_VERSION,
   getSafeDeployment,
+  officialVersionOf,
   SAFE_MODULE_SETUP_ADDRESS,
   SAFE_VERSIONS,
   SafeVersion,
@@ -44,5 +45,27 @@ describe("Safe deployment addresses", () => {
 
   it("exposes a checksummed SafeModuleSetup address", () => {
     expect(isAddress(SAFE_MODULE_SETUP_ADDRESS, { strict: true })).toBe(true);
+  });
+});
+
+describe("officialVersionOf", () => {
+  it("recognizes every official contract in any letter case", () => {
+    for (const version of SAFE_VERSIONS) {
+      const { singleton, singletonL2, fallbackHandler } = CANONICAL_DEPLOYMENTS[version];
+      expect(officialVersionOf("singleton", singleton.toLowerCase())).toBe(version);
+      expect(officialVersionOf("singletonL2", singletonL2)).toBe(version);
+      expect(officialVersionOf("fallbackHandler", fallbackHandler)).toBe(version);
+    }
+  });
+
+  it("recognizes the eip155 v1.3.0 contracts", () => {
+    const { singletonL2 } = getSafeDeployment(SafeVersion.V1_3_0, OP_SEPOLIA);
+    expect(officialVersionOf("singletonL2", singletonL2)).toBe("1.3.0");
+  });
+
+  it("does not accept an official contract in another role, or an unknown address", () => {
+    const { fallbackHandler } = CANONICAL_DEPLOYMENTS[SafeVersion.V1_4_1];
+    expect(officialVersionOf("singleton", fallbackHandler)).toBeUndefined();
+    expect(officialVersionOf("singleton", "0x000000000000000000000000000000000000dEaD")).toBeUndefined();
   });
 });
