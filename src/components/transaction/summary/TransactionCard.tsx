@@ -30,7 +30,7 @@ const TransactionCard: React.FC<TransactionCardProps> = ({ transaction }) => {
 
 const EthTransferCard: React.FC<TransactionCardProps> = ({ transaction }) => (
   <Grid container spacing={2}>
-    <Grid size={{ xs: 12, md: 6 }}>
+    <Grid size={12}>
       <Typography
         variant="body2"
         sx={{
@@ -39,7 +39,7 @@ const EthTransferCard: React.FC<TransactionCardProps> = ({ transaction }) => (
       >
         Recipient
       </Typography>
-      <AccountAddress showCopy={false} short address={transaction.to} />
+      <AccountAddress showCopy={false} address={transaction.to} />
     </Grid>
 
     <Grid size={{ xs: 12, md: 6 }}>
@@ -67,7 +67,7 @@ const ContractCallCard: React.FC<TransactionCardProps> = ({ transaction }) => (
       >
         Contract
       </Typography>
-      <AccountAddress showCopy={false} short address={transaction.to} />
+      <AccountAddress showCopy={false} address={transaction.to} />
     </Grid>
 
     {transaction.value && BigInt(transaction.value) > 0n && (
