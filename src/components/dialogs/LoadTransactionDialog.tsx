@@ -209,7 +209,12 @@ const TransactionDraftItem: React.FC<TransactionDraftItemProps> = ({
 
   return (
     <ListItem disablePadding divider>
-      <ListItemButton onClick={() => onLoad(draft)} disabled={!!disabledReason} sx={{ py: 2 }}>
+      {/* Right padding keeps the text clear of the absolutely positioned icons. */}
+      <ListItemButton
+        onClick={() => onLoad(draft)}
+        disabled={!!disabledReason}
+        sx={{ py: 2, pr: disabledReason ? 16 : 12 }}
+      >
         <ListItemText
           primary={
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -226,6 +231,21 @@ const TransactionDraftItem: React.FC<TransactionDraftItemProps> = ({
           }
           secondary={
             <>
+              <Typography
+                component="span"
+                variant="body2"
+                sx={{
+                  color: "text.primary",
+                  overflow: "hidden",
+                  overflowWrap: "anywhere",
+                  // Long batches stop after two lines.
+                  display: "-webkit-box",
+                  WebkitBoxOrient: "vertical",
+                  WebkitLineClamp: 2,
+                }}
+              >
+                {draft.transactions.map((tx) => `${tx.groupName}: ${tx.actionName}`).join(", ")}
+              </Typography>
               <Typography
                 variant="body2"
                 sx={{
