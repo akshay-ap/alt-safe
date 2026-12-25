@@ -32,6 +32,7 @@ import {
 import { useSafeWalletContext } from "../../../context/WalletContext";
 import { useShowDebugView } from "../../../settings/debugView";
 import { createBigIntParser } from "../../../utils/parser";
+import { encodingErrorMessage, hasFormatError, requireAddress } from "../../../utils/templateInput";
 import { config } from "../../../wagmi";
 import AccountAddress from "../../common/AccountAddress";
 import AddressAutocomplete from "../../common/AddressAutocomplete";
@@ -75,6 +76,7 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
   const [touchedInputs, setTouchedInputs] = useState<Record<string, boolean>>(
     Object.fromEntries(spec.inputs.map((input) => [input.name, false])),
   );
+  const [addError, setAddError] = useState<string>();
   const [debugDialogOpen, setDebugDialogOpen] = useState<boolean>(false);
   const showDebugView = useShowDebugView();
 
@@ -243,11 +245,12 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
   const handleInputChange = (name: string, value: string) => {
     setTouchedInputs((prev) => ({ ...prev, [name]: true }));
     setInputs((prevInputs) => ({ ...prevInputs, [name]: value }));
+    setAddError(undefined);
     // validateInput(name, value);
   };
 
   // Generate transaction calldata
-  const handleSubmit = () => {
+  const buildTransaction = (): Transaction => {
     let calldata: `0x${string}` = "0x";
     if ("data" in spec.onFinalize) {
       calldata = parser.parse(spec.onFinalize.data).evaluate({ context, inputs });
@@ -265,16 +268,25 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
       });
     }
 
-    const transaction: Transaction = {
+    return {
       type: spec.summaryView as TransactionType,
       groupName: groupInfo.name,
       actionName: spec.name,
       // Templates may evaluate to a number (e.g. "0"); shared payloads require wei as a decimal string.
       value: BigInt(parser.parse(spec.onFinalize.value).evaluate({ context, inputs })).toString(),
-      to: parser.parse(spec.onFinalize.to).evaluate({ context, inputs }),
+      to: requireAddress(parser.parse(spec.onFinalize.to).evaluate({ context, inputs })),
       data: calldata,
     };
+  };
 
+  const handleSubmit = () => {
+    let transaction: Transaction;
+    try {
+      transaction = buildTransaction();
+    } catch (err) {
+      setAddError(encodingErrorMessage(err));
+      return;
+    }
     onAdd(transaction);
   };
 
@@ -568,6 +580,12 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
           )}
         </Box>
 
+        {addError && (
+          <Alert severity="error" sx={{ mx: 3, mb: 2 }}>
+            Can't add this action: {addError}
+          </Alert>
+        )}
+
         {/* Footer with Submit Button */}
         <Box
           sx={{
@@ -578,7 +596,7 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
             justifyContent: "flex-end",
           }}
         >
-          <Button variant="contained" onClick={handleSubmit}>
+          <Button variant="contained" onClick={handleSubmit} disabled={hasFormatError(spec, inputs)}>
             Add to batch
           </Button>
         </Box>
