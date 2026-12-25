@@ -163,6 +163,8 @@ The `type` field in inputs supports the following `InputTypeType` values:
 - `value`: Validation expression or regex pattern.
 - `errorMessage`: Error message shown when validation fails.
 
+A failing `regex` rule disables "Add to batch". A failing `expression` rule only shows a warning, because an earlier action in the batch can change the on-chain value it checks.
+
 ### Finalization
 Defines how to construct the final transaction:
 
