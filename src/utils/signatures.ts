@@ -7,8 +7,8 @@ const NOT_HEX = "Paste a signature or a signed transaction. Both start with 0x."
 const NOT_SHARED = "This is not a signature or a transaction shared from ALT Safe.";
 const BAD_SIGNATURE = "A signature does not match this transaction, or was not made by an owner of this Safe.";
 
-// Chat apps wrap long text, so drop whitespace anywhere in the paste.
-const clean = (input: string) => input.replace(/\s+/g, "");
+// Chat apps wrap long text, so drop whitespace anywhere in the paste. A pasted share link carries the payload after #.
+const clean = (input: string) => input.replace(/\s+/g, "").replace(/^https?:.*#/, "");
 
 // Payloads are JSON written by ALT Safe; anything else in the hex is reported as not shared.
 const decode = (value: string): Record<string, unknown> => {

@@ -73,6 +73,11 @@ describe("parseSignatures", () => {
       expect((await parseSignatures(input, hash, owners)).map((s) => s.signer)).toEqual(owners);
     });
 
+    it("a share link in place of the transaction it carries", async () => {
+      const link = `https://alt-safe.example/aggregate-signatures#${signed([{ signer: ownerA.address, data: sigA }])}`;
+      expect((await parseSignatures(link, hash, owners))[0].signer).toBe(ownerA.address);
+    });
+
     it("the single signature of a payload from an older version", async () => {
       const old = payload({ signature: { signer: ownerA.address, data: sigA } });
       expect((await parseSignatures(old, hash, owners))[0].signer).toBe(ownerA.address);
@@ -169,6 +174,11 @@ describe("parseSharedTransaction", () => {
     expect(data.safeTransactionHash).toBe(hash);
     expect(data.safeTransaction.value).toBe(1000n);
     expect(data.safeTransaction.nonce).toBe(3n);
+  });
+
+  it("accepts a share link", () => {
+    const link = `http://localhost:5173/aggregate-signatures#${unsigned}`;
+    expect(parseSharedTransaction(link, safe).safeTransactionHash).toBe(hash);
   });
 
   it("accepts a signed transaction", () => {
