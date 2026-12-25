@@ -6,6 +6,7 @@ import {
   Button,
   Container,
   FormControlLabel,
+  FormHelperText,
   IconButton,
   ListItem,
   Paper,
@@ -20,7 +21,7 @@ import Grid from "@mui/material/Grid";
 import { readContract } from "@wagmi/core";
 import type React from "react";
 import { useEffect, useState } from "react";
-import { type AbiFunction, encodeFunctionData, parseAbi, parseAbiItem } from "viem";
+import { type AbiFunction, encodeFunctionData, isAddress, parseAbi, parseAbiItem } from "viem";
 import { useAccount, usePublicClient } from "wagmi";
 import {
   type Transaction,
@@ -55,7 +56,7 @@ enum DetailValueType {
 
 const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd, spec, groupInfo }) => {
   const { chainId } = useAccount();
-  const { safeAccount } = useSafeWalletContext();
+  const { safeAccount, safeStorage } = useSafeWalletContext();
   const publicClient = usePublicClient();
   const theme = useTheme();
 
@@ -207,8 +208,12 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
     setContext((prevContext) => ({
       ...prevContext,
       safeAddress: safeAccount,
+      // Current Safe settings, so templates can check owners/modules/threshold before signing.
+      owners: safeStorage?.owners,
+      ownerCount: safeStorage?.owners?.length,
+      modules: safeStorage?.modules,
     }));
-  }, [safeAccount]);
+  }, [safeAccount, safeStorage]);
 
   /**
    * biome-ignore lint/correctness/useExhaustiveDependencies(context): Valdation should re-run whenever context updates
@@ -350,6 +355,14 @@ const TransactionInputBuilder: React.FC<TransactionInputBuilderProps> = ({ onAdd
                         size="medium"
                       />
                     )}
+                    {/* AddressInput shows errorText only for a malformed address; show the template's other checks here. */}
+                    {input.type === "address" &&
+                      (!inputs[input.name] || isAddress(inputs[input.name])) &&
+                      errors[input.name]?.length > 0 && (
+                        <FormHelperText error sx={{ mx: 1.75 }}>
+                          {errors[input.name].map((err) => err.errorMessage).join(", ")}
+                        </FormHelperText>
+                      )}
 
                     {input.type === "selectOneRadio" && (
                       <Box>

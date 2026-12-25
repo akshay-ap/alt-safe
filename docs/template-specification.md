@@ -4,7 +4,7 @@
 This document specifies the structure for creating templates that facilitate interactions with different smart contracts and a safe smart account. The templates define groups of actions, which are rendered in the UI panel. Each action corresponds to a function call on a smart contract and includes input fields, validation rules, and context updates.
 
 ## Context Injection
-- The application injects `context.safeAddress` automatically.
+- The application injects `context.safeAddress` automatically, plus the open Safe's `context.owners`, `context.ownerCount` and `context.modules` (undefined until the Safe's state is read).
 - `detailsView` is provided to users to visualize the action details.
 - `inputs` support various input types including text fields, address inputs, and selection fields with predefined options.
 - `context` is not shown to users but updates dynamically when inputs change.
@@ -198,6 +198,9 @@ Available variables:
 - `inputs.<inputName>`: User input values
 - `context.<contextVar>`: Context variables
 - Standard math functions: `pow()`, etc.
+- `inRange(value, min, max)`: `value` is a whole number with `min <= value <= max`; false (never an error) for missing or malformed values.
+- `includesAddress(list, address)`: case-insensitive address membership; false when `list` is missing.
+- `prevAddress(list, address)`: the entry before `address` in a Safe linked list (owners, modules), or the sentinel `0x…01` for the first entry; throws when `address` is not in `list`.
 
 ## Tag Categories
 Groups can be tagged with the following categories:
