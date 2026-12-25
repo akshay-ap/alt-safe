@@ -18,7 +18,8 @@ const AggregateSignaturesAndExecute: React.FC = () => {
   const { safeAccount, safeStorage } = useSafeWalletContext();
   const { chainId } = useAccount();
 
-  const [transactionImportHex, setTransactionImportHex] = useState<string>("");
+  // A share link carries the transaction after #; SharedTransactionPage remounts this page when it changes.
+  const [transactionImportHex, setTransactionImportHex] = useState(window.location.hash.slice(1));
   const [importedTransaction, setImportedTransaction] = useState<ImportData>();
   const [importedSignatures, setImportedSignatures] = useState<SafeSignature[]>([]);
   const [transactionImportError, setTransactionImportError] = useState<string>();

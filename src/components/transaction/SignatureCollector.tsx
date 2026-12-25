@@ -209,6 +209,15 @@ const SignatureCollector: React.FC<{
         ]
       : []),
   ];
+  // The first option is the fullest copy: with signatures once there are any.
+  if (shareOptions[0]) {
+    shareOptions.push({
+      label: "Copy link",
+      // After # so the browser never sends it to the server.
+      value: `${window.location.origin}/aggregate-signatures#${shareOptions[0].value}`,
+      copiedMessage: signatures.length ? "Link with signatures copied" : "Link copied, without signatures",
+    });
+  }
 
   const chip = {
     signed: <Chip size="small" color="success" label="Signed" />,

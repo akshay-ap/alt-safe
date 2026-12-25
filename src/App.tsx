@@ -9,10 +9,10 @@ import SafeTransactionHistory from "./components/SafeTransactionHistory.tsx";
 import Settings from "./components/Settings";
 import SignMessage from "./components/SignMessage.tsx";
 import RpcSetupDialog from "./components/settings/RpcSetupDialog.tsx";
-import AggregateSignaturesAndExecute from "./components/transaction/AggregateSignaturesAndExecute.tsx";
 import ApproveSafeTransactionForm from "./components/transaction/ApproveSafeTransaction.tsx";
 import ApproveTransactionHash from "./components/transaction/ApproveTransctionHash.tsx";
 import CreateTransaction from "./components/transaction/create/CreateTransaction.tsx";
+import SharedTransactionPage from "./components/transaction/SharedTransactionPage.tsx";
 import Welcome from "./components/Welcome.tsx";
 import { AddressBookProvider } from "./context/AddressBookContext";
 import { CreateTransactionProvider } from "./context/CreateTransactionContext";
@@ -47,7 +47,7 @@ function App() {
                       </CreateTransactionProvider>
                     }
                   />
-                  <Route path="/aggregate-signatures" element={<AggregateSignaturesAndExecute />} />
+                  <Route path="/aggregate-signatures" element={<SharedTransactionPage />} />
                   <Route path="/approve-transaction" element={<ApproveSafeTransactionForm />} />
                   <Route path="/approve-transaction-hash" element={<ApproveTransactionHash />} />
                   <Route path="/sign-message" element={<SignMessage />} />
