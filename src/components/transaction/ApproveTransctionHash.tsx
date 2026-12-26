@@ -1,4 +1,4 @@
-import { Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle } from "@mui/material";
+import { Alert, Box, Button, CircularProgress, Dialog, DialogContent, DialogTitle, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { simulateContract, waitForTransactionReceipt } from "@wagmi/core";
 import type React from "react";
@@ -7,6 +7,7 @@ import { BaseError, ContractFunctionRevertedError } from "viem";
 import { useAccount, useWriteContract } from "wagmi";
 import safe from "../../abis/Safe.json";
 import { useSafeWalletContext } from "../../context/WalletContext";
+import { useViewOnly, VIEW_ONLY_HINT } from "../../hooks/useViewOnly";
 import { fetchApprovals } from "../../utils/utils";
 import { config } from "../../wagmi";
 import Title from "../common/Title";
@@ -25,6 +26,7 @@ const ApproveTransactionHash: React.FC = () => {
   const [approvals, setApprovals] = useState<Record<string, boolean>>({});
   const [fetchingApprovals, setFetchingApprovals] = useState<boolean>(false);
   const { writeContractAsync } = useWriteContract();
+  const viewOnly = useViewOnly();
 
   const handleApproveTransactionHash = async () => {
     if (!isHashValid || !safeAccount || !safeTransactionHash) {
@@ -108,11 +110,16 @@ const ApproveTransactionHash: React.FC = () => {
             variant="contained"
             color="primary"
             onClick={handleApproveTransactionHash}
-            disabled={!safeTransactionHash || loading || approvals[address || ""]}
+            disabled={!safeTransactionHash || loading || approvals[address || ""] || viewOnly}
             sx={{ marginTop: 2 }}
           >
             Approve
           </Button>
+          {viewOnly && (
+            <Typography variant="caption" color="text.secondary" sx={{ ml: 1.5 }}>
+              {VIEW_ONLY_HINT}
+            </Typography>
+          )}
         </Grid>
         <Grid size={12}>
           {transactionHash && (
