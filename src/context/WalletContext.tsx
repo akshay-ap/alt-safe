@@ -1,8 +1,9 @@
 import type React from "react";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { type Address, isAddress, isAddressEqual, zeroAddress } from "viem"; // Import viem library for validation
 import { createStorage, useAccount, usePublicClient } from "wagmi";
 import { type FEATURES, STORAGE_KEY, WALLET_STORAGE_KEY } from "../constants";
+import { useRpcUrl } from "../rpc/useRpcUrl";
 import { DEFAULT_SAFE_VERSION, getSafeDeployment, type SafeDeployment } from "../safe-contracts/addresses/addresses";
 import { fetchStorageData, type SafeStorage } from "../utils/storageReader";
 import type { SafeTransactionParams } from "../utils/utils";
@@ -26,6 +27,8 @@ interface WalletContextType {
   loading: boolean;
   safeStorage: SafeStorage | undefined;
   accountCode: string | undefined;
+  /** Set when the selected Safe could not be read on the current network. */
+  storageError: string | undefined;
   loadStorage: (account: Address) => Promise<void>;
   /** Default-version contract addresses for the connected chain. */
   safeDeployment: SafeDeployment | undefined;
@@ -63,35 +66,41 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     [account.chainId],
   );
 
+  const [storageError, setStorageError] = useState<string>();
+  // Saving a new RPC URL keeps the same client object, so reload on the URL itself.
+  const rpcUrl = useRpcUrl(publicClient?.chain.id);
+  const latestLoad = useRef(0);
+
   const loadStorage = useCallback(
     async (accountAddress: Address) => {
-      if (accountAddress && publicClient) {
-        if (!accountAddress || !isAddress(accountAddress)) {
-          setAccountCode(undefined);
-          setSafeStorage(undefined);
-          return;
-        }
-        setLoading(true);
+      if (!publicClient) return;
+      const load = ++latestLoad.current;
+      setAccountCode(undefined);
+      setSafeStorage(undefined);
+      setStorageError(undefined);
+      if (!isAddress(accountAddress)) return;
+      setLoading(true);
+      try {
         const { storage, accountCode } = await fetchStorageData(accountAddress, publicClient as any);
+        if (load !== latestLoad.current) return;
         setAccountCode(accountCode);
         setSafeStorage(storage);
-        setLoading(false);
+      } catch (e) {
+        if (load !== latestLoad.current) return;
+        console.warn(`Unable to load storage for safe [${accountAddress}]`, e);
+        setStorageError(
+          "This Safe could not be read on the current network. It may not be deployed here, or the RPC is unreachable.",
+        );
+      } finally {
+        if (load === latestLoad.current) setLoading(false);
       }
     },
     [publicClient],
   );
 
   useEffect(() => {
-    (async () => {
-      if (safeAccount && !isAddressEqual(safeAccount, zeroAddress)) {
-        try {
-          await loadStorage(safeAccount);
-        } catch (e) {
-          console.warn(`Unable to load storage for safe [${safeAccount}]`);
-        }
-      }
-    })();
-  }, [safeAccount, loadStorage]);
+    if (safeAccount && !isAddressEqual(safeAccount, zeroAddress)) loadStorage(safeAccount);
+  }, [safeAccount, loadStorage, rpcUrl]);
 
   useEffect(() => {
     (async () => {
@@ -121,6 +130,7 @@ export const WalletProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         loadStorage,
         safeStorage,
         accountCode,
+        storageError,
         loading,
         features,
         safeAccount,

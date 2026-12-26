@@ -119,7 +119,7 @@ const Configuration: React.FC = () => {
 };
 
 const SafeInfo: React.FC = () => {
-  const { safeAccount } = useSafeWalletContext();
+  const { safeAccount, storageError } = useSafeWalletContext();
   const saved = useSavedSafe(safeAccount);
 
   if (!safeAccount) {
@@ -137,19 +137,25 @@ const SafeInfo: React.FC = () => {
           </Button>
         }
       />
-      <StatStrip />
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Section title="Owners">
-            <Owners />
-          </Section>
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
-          <Section title="Configuration">
-            <Configuration />
-          </Section>
-        </Grid>
-      </Grid>
+      {storageError ? (
+        <Alert severity="warning">{storageError}</Alert>
+      ) : (
+        <>
+          <StatStrip />
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Section title="Owners">
+                <Owners />
+              </Section>
+            </Grid>
+            <Grid size={{ xs: 12, md: 6 }}>
+              <Section title="Configuration">
+                <Configuration />
+              </Section>
+            </Grid>
+          </Grid>
+        </>
+      )}
     </>
   );
 };
