@@ -4,12 +4,27 @@ import DataObjectIcon from "@mui/icons-material/DataObject";
 import SearchIcon from "@mui/icons-material/Search";
 import SendOutlinedIcon from "@mui/icons-material/SendOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
-import { Box, Button, Card, CardActionArea, Chip, InputAdornment, Stack, TextField, Typography } from "@mui/material";
+import UploadFileIcon from "@mui/icons-material/UploadFileOutlined";
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardActionArea,
+  Chip,
+  InputAdornment,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import type React from "react";
-import { useMemo, useState } from "react";
-import { useAccount } from "wagmi";
+import { useMemo, useRef, useState } from "react";
+import { useAccount, useChainId } from "wagmi";
+import type { Transaction } from "../../../context/types";
 import { useSafeWalletContext } from "../../../context/WalletContext";
 import { type ActionSection, buildActionCatalog, groupProtocols, protocolLabel } from "../../../utils/actionCatalog";
+import { parseBatchFile } from "../../../utils/batchFile";
 
 type Select = (group: string, action: string) => void;
 
@@ -82,30 +97,58 @@ const SearchResults: React.FC<{ sections: ActionSection[]; query: string; onSele
 };
 
 /** Start screen: every protocol as a card, grouped by its template tag, with search across all actions. */
-export const ProtocolGrid: React.FC<{ onSelect: Select }> = ({ onSelect }) => {
+export const ProtocolGrid: React.FC<{ onSelect: Select; onAdd: (...transactions: Transaction[]) => void }> = ({
+  onSelect,
+  onAdd,
+}) => {
+  const chainId = useChainId();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [fileError, setFileError] = useState<string>();
   const [query, setQuery] = useState("");
   const matches = useActionCatalog(query);
   const groups = groupProtocols(useActionCatalog());
 
+  const loadFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const result = parseBatchFile(await file.text(), chainId);
+    setFileError(result.ok ? undefined : result.error);
+    if (result.ok) onAdd(...result.transactions);
+  };
+
   return (
     <Stack spacing={2.5}>
-      <TextField
-        size="small"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search protocols and actions"
-        aria-label="Search protocols and actions"
-        sx={{ maxWidth: 420 }}
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" />
-              </InputAdornment>
-            ),
-          },
-        }}
-      />
+      <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
+        <TextField
+          size="small"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search protocols and actions"
+          aria-label="Search protocols and actions"
+          sx={{ flex: "1 1 240px", maxWidth: 420 }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon fontSize="small" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+        <Tooltip placement="top" title="Add every transaction of a JSON file exported by Safe's Transaction Builder">
+          <Button startIcon={<UploadFileIcon />} onClick={() => fileInputRef.current?.click()}>
+            Load batch file
+          </Button>
+        </Tooltip>
+      </Stack>
+      <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={loadFile} hidden />
+      {fileError && (
+        <Alert severity="error" onClose={() => setFileError(undefined)}>
+          {fileError}
+        </Alert>
+      )}
       {query.trim() ? (
         <SearchResults sections={matches} query={query} onSelect={onSelect} />
       ) : (
