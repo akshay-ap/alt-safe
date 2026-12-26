@@ -24,7 +24,13 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { BaseError } from "viem";
 import { useAccount, useChainId, usePublicClient } from "wagmi";
-import { deleteDraftTransaction, getDraftTransactionById, isDraftFor, updateDraftTransaction } from "../../../api/api";
+import {
+  deleteDraftTransaction,
+  getDraftTransactionById,
+  isDraftFor,
+  saveDraftTransaction,
+  updateDraftTransaction,
+} from "../../../api/api";
 import { STORAGE_KEY } from "../../../constants";
 import { useCreateTransactionContext } from "../../../context/CreateTransactionContext";
 import type { SafeTransactionDraft, Transaction } from "../../../context/types";
@@ -70,6 +76,7 @@ const CreateTransaction: React.FC = () => {
     baseGas,
     refundToAddress,
     refundTokenAddress,
+    resetContext,
   } = useCreateTransactionContext();
   const [viewDialogOpen, setViewDialogOpen] = useState<boolean>(false);
   const [snackbarOpen, setSnackbarOpen] = useState<boolean>(false);
@@ -476,36 +483,44 @@ const CreateTransaction: React.FC = () => {
     }
   };
 
-  // A loaded draft was opened for one Safe and chain: unload it when either changes, so it can't be signed, saved or deleted elsewhere.
-  const draftScope = useRef<string>(undefined);
+  // A batch is built for one Safe and chain: close it when either changes, so it can't be signed or shared elsewhere.
+  const batchScope = useRef({ safeAccount, chainId });
   useEffect(() => {
-    const scope = `${safeAccount?.toLowerCase()}:${chainId}`;
-    if (currentDraftId && draftScope.current !== undefined && draftScope.current !== scope) {
+    const built = batchScope.current;
+    batchScope.current = { safeAccount, chainId };
+    const isSameScope = built.safeAccount?.toLowerCase() === safeAccount?.toLowerCase() && built.chainId === chainId;
+    const isExecuted = activeStep === 2 && transactionHash !== undefined;
+    if (isSameScope || !built.safeAccount || isExecuted) return;
+
+    const notify = (message: string) => {
+      setSnackbarMessage(message);
+      setSnackbarOpen(true);
+    };
+    if (currentDraftId) {
       // Unsaved edits were made for the draft's own Safe and chain, so keep them in the draft.
       if (hasUnsavedChanges) updateDraftTransaction(storage, currentDraftId, { transactions }).catch(console.error);
-      setTransactions([]);
-      setSignature(undefined);
-      setSafeTransactionHash(undefined);
-      setSafeTransaction(undefined);
-      setActiveStep(0);
-      setCurrentDraftId(undefined);
-      setIsEditingDraft(false);
-      setHasUnsavedChanges(false);
-      setSnackbarMessage("Draft closed: it belongs to another Safe or network");
-      setSnackbarOpen(true);
+      notify("Draft closed: it belongs to another Safe or network");
+    } else if (transactions.length > 0) {
+      saveDraftTransaction(storage, built.safeAccount, built.chainId, "Unsaved batch", transactions)
+        .then(() => notify("Batch saved as a draft: it was built for another Safe or network"))
+        .catch(() => setError("The batch was closed because the network changed, but saving it as a draft failed."));
     }
-    draftScope.current = scope;
+    resetContext();
+    setActiveStep(0);
+    setCurrentDraftId(undefined);
+    setIsEditingDraft(false);
+    setHasUnsavedChanges(false);
   }, [
     safeAccount,
     chainId,
+    activeStep,
+    transactionHash,
     currentDraftId,
     hasUnsavedChanges,
     storage,
     transactions,
-    setTransactions,
-    setSignature,
-    setSafeTransactionHash,
-    setSafeTransaction,
+    resetContext,
+    setError,
   ]);
 
   useEffect(() => {
