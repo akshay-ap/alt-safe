@@ -1,6 +1,9 @@
-import { Box, Drawer } from "@mui/material";
+import { Alert, Box, Drawer } from "@mui/material";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
+import { isAddressEqual } from "viem";
+import { useAccount } from "wagmi";
+import { useSafeWalletContext } from "../../context/WalletContext";
 import NavigationBar, { TOP_BAR_HEIGHT } from "./NavigationBar";
 import SafeSidebar from "./SafeSidebar";
 
@@ -35,6 +38,9 @@ export const AppLayout: React.FC = () => (
 /** Pages that act on the selected Safe get its identity and navigation in a sidebar. */
 export const SafeLayout: React.FC = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { address } = useAccount();
+  const owners = useSafeWalletContext().safeStorage?.owners;
+  const viewOnly = address && owners && !owners.some((owner) => isAddressEqual(owner, address));
   const paperSx = { width: SIDEBAR_WIDTH, boxSizing: "border-box" as const, top: { md: TOP_BAR_HEIGHT } };
 
   return (
@@ -57,6 +63,12 @@ export const SafeLayout: React.FC = () => {
         <SafeSidebar />
       </Drawer>
       <Main>
+        {viewOnly && (
+          <Alert severity="info" sx={{ mb: 3 }}>
+            View only: the connected wallet is not an owner of this Safe, so its signatures and approvals won't count.
+            You can still review, share and execute transactions that owners have signed.
+          </Alert>
+        )}
         <Outlet />
       </Main>
     </Box>
