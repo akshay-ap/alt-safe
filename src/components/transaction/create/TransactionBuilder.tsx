@@ -11,7 +11,7 @@ import { ProtocolGrid, ProtocolHeader } from "./ProtocolPicker";
 import TransactionInputBuilder from "./TransactionInputBuilder";
 
 interface TransactionBuilderProps {
-  handleAddTransaction: (newTransaction: Transaction) => void;
+  handleAddTransaction: (...newTransactions: Transaction[]) => void;
 }
 
 // On wide screens each column scrolls on its own so the page never grows past the viewport.
@@ -31,7 +31,7 @@ const TransactionBuilder: React.FC<TransactionBuilderProps> = ({ handleAddTransa
   return (
     <Box id="transaction-builder-container" sx={{ minWidth: 0, ...COLUMN_SCROLL }}>
       <Routes>
-        <Route index element={<ProtocolGrid onSelect={select} />} />
+        <Route index element={<ProtocolGrid onSelect={select} onAdd={handleAddTransaction} />} />
         <Route
           path="/:group/:type"
           element={

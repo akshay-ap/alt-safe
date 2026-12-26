@@ -95,8 +95,8 @@ const CreateTransaction: React.FC = () => {
     { title: "Execute", description: "Submit the signed transaction, or share it with the other owners." },
   ];
 
-  const handleAddTransaction = async (newTransaction: Transaction) => {
-    const updatedTransactions = [...transactions, { ...newTransaction }];
+  const handleAddTransaction = async (...newTransactions: Transaction[]) => {
+    const updatedTransactions = [...transactions, ...newTransactions];
     setTransactions(updatedTransactions);
 
     // Remove automatic saving when editing a draft
@@ -106,7 +106,11 @@ const CreateTransaction: React.FC = () => {
     }
 
     // Show confirmation
-    setSnackbarMessage("Transaction added to batch");
+    setSnackbarMessage(
+      newTransactions.length === 1
+        ? "Transaction added to batch"
+        : `${newTransactions.length} transactions added to batch`,
+    );
     setSnackbarOpen(true);
 
     // Collapse the builder if on mobile after adding

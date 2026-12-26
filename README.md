@@ -12,7 +12,7 @@ ALT Safe is an alternative UI for interacting with Safe Smart Contracts. ALT Saf
     -   Transfer ERC20 tokens
     -   Build smart contract calls (only `call`)
     -   Import transactions for signing
-- Batch transactions
+- Batch transactions, and load a batch file exported by Safe's Transaction Builder (JSON)
 - Aggregate signatures from multiple signers
 - View Safe storage slots like Owners, Modules, Nonce, Singleton, etc.
 - Option to set custom Safe Proxy Factory, Fallback Handler, etc addresses.
