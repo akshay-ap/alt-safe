@@ -13,6 +13,7 @@ import { useCreateTransactionContext } from "../../../context/CreateTransactionC
 import type { ImportData, Transaction } from "../../../context/types";
 import { type SafeTransactionInfo, useSafeWalletContext } from "../../../context/WalletContext";
 import { COPY_FAILED, copyText } from "../../../utils/clipboard";
+import { explainSafeError } from "../../../utils/safeErrors";
 import { NONCE_LOADING_ERROR, nonceWarning, prepareSafeTransaction } from "../../../utils/safeTransaction";
 import { EIP712_SAFE_TX_TYPE, type SafeTransactionParams, safeTxHashParts } from "../../../utils/utils";
 import { config } from "../../../wagmi";
@@ -233,8 +234,7 @@ const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
         if (err instanceof BaseError) {
           const revertError = err.walk((err) => err instanceof ContractFunctionRevertedError);
           if (revertError instanceof ContractFunctionRevertedError) {
-            const errorName = revertError.data?.errorName ?? "";
-            setError(`${errorName} ${revertError.reason}`);
+            setError(`Approval would fail: ${explainSafeError(revertError.reason) ?? revertError.shortMessage}`);
           }
         } else {
           setError("Transaction failed");
