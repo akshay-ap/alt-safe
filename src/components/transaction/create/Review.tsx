@@ -6,12 +6,11 @@ import { Alert, Box, Button, Paper, Snackbar, Stack, Typography, useMediaQuery, 
 import { signTypedData, simulateContract } from "@wagmi/core";
 import { useState } from "react";
 import { BaseError, bytesToHex, ContractFunctionRevertedError, stringToBytes } from "viem";
-import { useAccount, usePublicClient, useWriteContract } from "wagmi";
+import { useAccount, useWriteContract } from "wagmi";
 import safe from "../../../abis/Safe.json";
-import { STORAGE_KEY } from "../../../constants";
 import { useCreateTransactionContext } from "../../../context/CreateTransactionContext";
 import type { ImportData, Transaction } from "../../../context/types";
-import { type SafeTransactionInfo, useSafeWalletContext } from "../../../context/WalletContext";
+import { useSafeWalletContext } from "../../../context/WalletContext";
 import { COPY_FAILED, copyText } from "../../../utils/clipboard";
 import { NONCE_LOADING_ERROR, nonceWarning, prepareSafeTransaction } from "../../../utils/safeTransaction";
 import { EIP712_SAFE_TX_TYPE, type SafeTransactionParams, safeTxHashParts } from "../../../utils/utils";
@@ -55,13 +54,11 @@ const SigningOption: React.FC<{ title: string; description: string; action: Reac
 const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
-  const publicClient = usePublicClient();
   const account = useAccount();
   const { writeContractAsync } = useWriteContract();
 
   const {
     transactions,
-    transactionHash,
     safeTransactionHash,
     safeTransaction,
     nonce,
@@ -71,17 +68,18 @@ const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
     baseGas,
     refundToAddress,
     refundTokenAddress,
-    setTransactionHash,
     setSafeTransactionHash,
     setSafeTransaction,
     setSignature,
     setError,
   } = useCreateTransactionContext();
 
-  const { safeAccount, safeDeployment, storage } = useSafeWalletContext();
+  const { safeAccount, safeDeployment } = useSafeWalletContext();
 
   const [copyMessage, setCopyMessage] = useState<string>();
   const [waitForTransactionDialogOpen, setWaitForTransactionDialogOpen] = useState<boolean>(false);
+  // Kept out of the context's transactionHash, which means the Safe transaction was executed.
+  const [approvalHash, setApprovalHash] = useState<`0x${string}`>();
   const [viewDialogOpen, setViewDialogOpen] = useState<boolean>(false);
 
   // Fixed height for consistent layout
@@ -111,27 +109,6 @@ const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
       return bytesToHex(stringToBytes(exportDataString));
     }
     return "";
-  };
-
-  const updateStorage = async (hash: `0x${string}`) => {
-    const safeTransactions = (await storage.getItem(STORAGE_KEY.SAFE_TRANSACTIONS)) as SafeTransactionInfo[];
-    const result = await publicClient?.getTransaction({ hash: hash });
-    if (safeTransaction && safeAccount) {
-      const safeTransactionInfo: SafeTransactionInfo = {
-        safeAccount: safeAccount,
-        chainId: account.chainId,
-        safeTransactionParams: safeTransaction,
-        transactionHash: hash,
-        status: "success",
-        blockNumber: result?.blockNumber,
-        blockHash: result?.blockHash,
-      };
-      if (safeTransactions) {
-        await storage.setItem(STORAGE_KEY.SAFE_TRANSACTIONS, [...safeTransactions, safeTransactionInfo]);
-      } else {
-        await storage.setItem(STORAGE_KEY.SAFE_TRANSACTIONS, [safeTransactionInfo]);
-      }
-    }
   };
 
   const handleViewSafeTransaction = async () => {
@@ -222,11 +199,11 @@ const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
           functionName: "approveHash",
           args: [safeTransactionHash],
         });
+        setApprovalHash(undefined);
         setWaitForTransactionDialogOpen(true);
 
         const hash = await writeContractAsync(request);
-        setTransactionHash(hash);
-        await updateStorage(hash);
+        setApprovalHash(hash);
       } catch (err) {
         console.error(err);
         setWaitForTransactionDialogOpen(false);
@@ -339,12 +316,17 @@ const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
               }
             />
           </Box>
+          {approvalHash && !waitForTransactionDialogOpen && (
+            <Alert severity="success" sx={{ mt: 2 }}>
+              Approved on chain, not executed yet. <TransactionHash hash={approvalHash} short showExplorer />
+            </Alert>
+          )}
         </Paper>
 
-        {transactionHash && (
+        {approvalHash && (
           <WaitForTransactionDialog
             open={waitForTransactionDialogOpen}
-            hash={transactionHash}
+            hash={approvalHash}
             onClose={handleCloseWaitingDialog}
           />
         )}
