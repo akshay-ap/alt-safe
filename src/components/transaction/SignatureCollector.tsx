@@ -29,6 +29,7 @@ import safe from "../../abis/Safe.json";
 import { exportSignedTransactionToHex, exportTransactionsToHex } from "../../api/api";
 import type { Transaction } from "../../context/types";
 import { useSafeWalletContext } from "../../context/WalletContext";
+import { explainSafeError } from "../../utils/safeErrors";
 import { mergeSignatures, parseSignatures } from "../../utils/signatures";
 import {
   buildSignatureBytes,
@@ -51,7 +52,7 @@ const errorMessage = (err: unknown) => {
   if (err instanceof BaseError) {
     const revert = err.walk((e) => e instanceof ContractFunctionRevertedError);
     if (revert instanceof ContractFunctionRevertedError)
-      return `Execution would fail: ${revert.reason ?? revert.shortMessage}`;
+      return `Execution would fail: ${explainSafeError(revert.reason) ?? revert.shortMessage}`;
     return err.shortMessage;
   }
   return err instanceof Error ? err.message : "Something went wrong.";
