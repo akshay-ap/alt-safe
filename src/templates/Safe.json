@@ -163,6 +163,28 @@
       }
     },
     {
+      "name": "Cancel Transaction",
+      "display": {
+        "description": "Cancel a signed transaction that is not executed yet: set its nonce under Nonce & gas. Once this empty transaction is executed, the old one can never run."
+      },
+      "summaryView": "ethTransfer",
+      "context": {
+        "data": {
+          "type": "string",
+          "defaultValue": "0x"
+        }
+      },
+      "inputs": [],
+      "detailsView": [],
+      "onUpdateValidations": [],
+      "onInputUpdate": [],
+      "onFinalize": {
+        "to": "context.safeAddress",
+        "value": "0",
+        "data": "context.data"
+      }
+    },
+    {
       "name": "Change Threshold",
       "display": {
         "description": "Change the threshold of the Safe"
