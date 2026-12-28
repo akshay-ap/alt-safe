@@ -85,7 +85,6 @@ const CreateTransaction: React.FC = () => {
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
   // Add this state for the unsaved changes warning dialog
   const [unsavedChangesDialog, setUnsavedChangesDialog] = useState<boolean>(false);
-  const [pendingAction, setPendingAction] = useState<string | null>(null);
 
   // Steps in the transaction flow
   // No stepper: the page heading names the current step instead.
@@ -204,16 +203,7 @@ const CreateTransaction: React.FC = () => {
     }
   };
 
-  // Update the handleNextStep function to check for unsaved changes
   const handleNextStep = async () => {
-    // If we have unsaved draft changes, prompt before proceeding
-    if (isEditingDraft && hasUnsavedChanges) {
-      setPendingAction("next");
-      setUnsavedChangesDialog(true);
-      return;
-    }
-
-    // Rest of existing function...
     if (activeStep === 0) {
       // First step - validate we have transactions before proceeding
       if (transactions.length === 0) {
@@ -252,62 +242,26 @@ const CreateTransaction: React.FC = () => {
     }
   };
 
-  // Update the handleBackStep function to check for unsaved changes
   const handleBackStep = () => {
-    // If we have unsaved draft changes, prompt before going back
-    if (isEditingDraft && hasUnsavedChanges) {
-      setPendingAction("back");
-      setUnsavedChangesDialog(true);
-      return;
-    }
-
     setActiveStep((prevStep) => Math.max(0, prevStep - 1));
   };
 
   // Add handlers for the unsaved changes dialog
   const handleContinueWithoutSaving = () => {
     setUnsavedChangesDialog(false);
-
-    if (pendingAction === "next") {
-      // Continue with next step
-      if (activeStep === 0) {
-        // ... existing next step code ...
-      }
-    } else if (pendingAction === "back") {
-      setActiveStep((prevStep) => Math.max(0, prevStep - 1));
-    } else if (pendingAction === "load") {
-      setLoadDraftDialogOpen(true);
-    }
-
-    setPendingAction(null);
+    setLoadDraftDialogOpen(true);
   };
 
   const handleSaveBeforeContinuing = async () => {
     setUnsavedChangesDialog(false);
-
-    // Save the current draft
     await updateExistingDraft();
-
-    // Then continue with the pending action
-    if (pendingAction === "next") {
-      // Continue with next step logic
-      if (activeStep === 0) {
-        // ... existing next step code ...
-      }
-    } else if (pendingAction === "back") {
-      setActiveStep((prevStep) => Math.max(0, prevStep - 1));
-    } else if (pendingAction === "load") {
-      setLoadDraftDialogOpen(true);
-    }
-
-    setPendingAction(null);
+    setLoadDraftDialogOpen(true);
   };
 
   // Update the handleOpenLoadDraftDialog function
   const handleOpenLoadDraftDialog = () => {
-    // If we have unsaved changes, prompt first
+    // Opening another draft replaces the batch, so prompt first. Review and Back keep it.
     if (isEditingDraft && hasUnsavedChanges) {
-      setPendingAction("load");
       setUnsavedChangesDialog(true);
       return;
     }
