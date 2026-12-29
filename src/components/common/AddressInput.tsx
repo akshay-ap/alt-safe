@@ -2,6 +2,7 @@ import { Box, TextField, type TextFieldProps } from "@mui/material";
 import React from "react";
 import { isAddress } from "viem";
 import { font } from "../../theme/tokens";
+import { dropChainPrefix } from "../../utils/chainPrefix";
 import { useAddressBookSelector } from "./AddressBookSelector";
 
 interface AddressInputProps extends Omit<TextFieldProps, "error" | "helperText" | "onChange"> {
@@ -49,7 +50,7 @@ const AddressInput: React.FC<AddressInputProps> = ({
   }, [isValidAddress, onValidationChange]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(event.target.value);
+    onChange(dropChainPrefix(event.target.value));
   };
 
   return (
