@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { useAccount } from "wagmi";
 import AccountAddress from "../common/AccountAddress";
+import UnsupportedNetworkDialog from "../dialogs/UnsupportedNetworkDialog";
 import WalletDialog from "../dialogs/WalletDialog";
 import Logo from "./Logo";
 import NetworkMenu from "./NetworkMenu";
@@ -62,6 +63,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({ onMenuClick }) => {
         )}
       </Toolbar>
       <WalletDialog open={accountDialogOpen} onClose={() => setAccountDialogOpen(false)} />
+      <UnsupportedNetworkDialog />
     </AppBar>
   );
 };
