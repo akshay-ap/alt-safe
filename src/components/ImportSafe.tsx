@@ -8,6 +8,7 @@ import type { SafeAccount } from "../context/types";
 import { useSafeWalletContext } from "../context/WalletContext";
 import { type SafeLookup, useSafeLookup } from "../hooks/useSafeLookup";
 import { color, font } from "../theme/tokens";
+import { dropChainPrefix } from "../utils/chainPrefix";
 import { upsertSafeAccount } from "../utils/safeAccounts";
 import AccountAddress from "./common/AccountAddress";
 import NameAndLabels from "./common/NameAndLabels";
@@ -78,11 +79,15 @@ const ImportSafe: React.FC = () => {
               placeholder="0x…"
               value={address}
               onChange={(event) => {
-                setAddress(event.target.value);
+                setAddress(dropChainPrefix(event.target.value));
                 setSaveError(undefined);
               }}
               error={showFormatError || lookup.isError}
-              helperText={showFormatError ? "Enter a 42-character address starting with 0x." : " "}
+              helperText={
+                showFormatError
+                  ? `Enter a 42-character address starting with 0x. A prefix like eth: must match ${chainName}.`
+                  : " "
+              }
               fullWidth
               autoFocus
               slotProps={{
