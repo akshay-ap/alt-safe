@@ -1,6 +1,10 @@
-import { TextField } from "@mui/material";
+import { Box, TextField } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import type React from "react";
+import { usePublicClient } from "wagmi";
+import { mainnet } from "wagmi/chains";
+import { useSafeWalletContext } from "../../context/WalletContext";
+import { describeSafeTx } from "../../utils/safeTxHints";
 import type { SafeTransactionParams } from "../../utils/utils";
 
 interface SafeTransactionFormProps {
@@ -15,6 +19,16 @@ const SafeTransactionForm: React.FC<SafeTransactionFormProps> = ({ transaction, 
       onChange(field, event.target.value);
     }
   };
+
+  const { safeDeployment } = useSafeWalletContext();
+  const { nativeCurrency } = usePublicClient()?.chain ?? mainnet;
+  const hints = describeSafeTx(transaction, nativeCurrency, safeDeployment?.multiSendCallOnly);
+  const hint = (field: keyof SafeTransactionParams) =>
+    hints[field] && (
+      <Box component="span" sx={{ color: hints[field].isWarning ? "warning.main" : undefined }}>
+        {hints[field].text}
+      </Box>
+    );
 
   return (
     <Grid container spacing={2}>
@@ -45,6 +59,7 @@ const SafeTransactionForm: React.FC<SafeTransactionFormProps> = ({ transaction, 
             },
           }}
           onChange={handleFieldChange("value")}
+          helperText={hint("value")}
           variant="outlined"
         />
       </Grid>
@@ -77,6 +92,7 @@ const SafeTransactionForm: React.FC<SafeTransactionFormProps> = ({ transaction, 
             },
           }}
           onChange={handleFieldChange("operation")}
+          helperText={hint("operation")}
           variant="outlined"
         />
       </Grid>
@@ -119,6 +135,7 @@ const SafeTransactionForm: React.FC<SafeTransactionFormProps> = ({ transaction, 
             },
           }}
           onChange={handleFieldChange("gasPrice")}
+          helperText={hint("gasPrice")}
           variant="outlined"
         />
       </Grid>
@@ -133,6 +150,7 @@ const SafeTransactionForm: React.FC<SafeTransactionFormProps> = ({ transaction, 
             },
           }}
           onChange={handleFieldChange("gasToken")}
+          helperText={hint("gasToken")}
           variant="outlined"
         />
       </Grid>
@@ -147,6 +165,7 @@ const SafeTransactionForm: React.FC<SafeTransactionFormProps> = ({ transaction, 
             },
           }}
           onChange={handleFieldChange("refundReceiver")}
+          helperText={hint("refundReceiver")}
           variant="outlined"
         />
       </Grid>
