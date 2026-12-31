@@ -6,6 +6,7 @@ import { useShowDebugView, writeShowDebugView } from "../settings/debugView";
 import AccountAddress from "./common/AccountAddress";
 import PageHeader from "./common/PageHeader";
 import AddressBookDialog from "./dialogs/AddressBookDialog";
+import BackupButtons from "./settings/BackupButtons";
 import RpcEndpointsDialog from "./settings/RpcEndpointsDialog";
 
 const Section: React.FC<{ title: string; description: string; children: React.ReactNode }> = ({
@@ -124,7 +125,11 @@ const AppSettings: React.FC = () => {
         >
           <DebugViewToggle />
         </Section>
-        <Section title="App data" description="Everything ALT Safe stores lives only in this browser.">
+        <Section
+          title="App data"
+          description="Everything ALT Safe stores lives only in this browser. A backup holds your saved Safes, address book, drafts and history, but not your RPC URLs."
+        >
+          <BackupButtons />
           <ClearDataButton />
         </Section>
       </Box>
