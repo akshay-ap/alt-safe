@@ -4,10 +4,14 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from "
 import { type Address, zeroAddress } from "viem";
 import { useChainId } from "wagmi";
 import safe from "../abis/Safe.json";
+import { NONCE_LOADING_ERROR } from "../utils/safeTransaction";
 import type { SafeTransactionParams } from "../utils/utils";
 import { config } from "./../wagmi";
 import type { Transaction } from "./types";
 import { useSafeWalletContext } from "./WalletContext";
+
+const NONCE_READ_ERROR = "Could not read the Safe's nonce on this network. Check that the Safe is deployed here.";
+const NONCE_RETRY_MS = 10_000;
 
 interface CreateTransactionContextType {
   // State
@@ -78,27 +82,37 @@ export const CreateTransactionProvider: React.FC<CreateTransactionProviderProps>
 
   useEffect(() => {
     let isCurrent = true;
+    let retryTimer: ReturnType<typeof setTimeout>;
     setOnChainNonce(undefined);
-    (async () => {
+    setNonce(0n);
+    const loadNonce = async () => {
       if (safeAccount === undefined) return;
 
-      const fetchedNonce = (await readContract(config, {
-        abi: safe,
-        address: safeAccount,
-        functionName: "nonce",
-        chainId,
-      })) as bigint;
+      try {
+        const fetchedNonce = (await readContract(config, {
+          abi: safe,
+          address: safeAccount,
+          functionName: "nonce",
+          chainId,
+        })) as bigint;
 
-      if (!isCurrent) return;
-      setOnChainNonce(fetchedNonce);
-      setNonce(fetchedNonce);
-    })().catch((err) => {
-      if (!isCurrent) return;
-      console.error(err);
-      setError("Could not read the Safe's nonce on this network. Check that the Safe is deployed here.");
-    });
+        if (!isCurrent) return;
+        setOnChainNonce(fetchedNonce);
+        // 0 is the placeholder; anything else was chosen in Nonce & gas while the read was failing.
+        setNonce((current) => current || fetchedNonce);
+        setError((current) => (current === NONCE_READ_ERROR || current === NONCE_LOADING_ERROR ? undefined : current));
+      } catch (err) {
+        if (!isCurrent) return;
+        console.error(err);
+        setError(NONCE_READ_ERROR);
+        // Nothing can be reviewed without the nonce, and reloading the page would lose the batch.
+        retryTimer = setTimeout(loadNonce, NONCE_RETRY_MS);
+      }
+    };
+    loadNonce();
     return () => {
       isCurrent = false;
+      clearTimeout(retryTimer);
     };
   }, [safeAccount, chainId, nonceReload]);
 
