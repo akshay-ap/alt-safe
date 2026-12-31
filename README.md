@@ -15,6 +15,7 @@ ALT Safe is an alternative UI for interacting with Safe Smart Contracts. ALT Saf
 - Batch transactions
 - Aggregate signatures from multiple signers
 - View Safe storage slots like Owners, Modules, Nonce, Singleton, etc.
+- Back up saved Safes, the address book, drafts and history to a file and restore them in another browser
 - Option to set custom Safe Proxy Factory, Fallback Handler, etc addresses.
 
 ### Unique Feature
