@@ -17,7 +17,7 @@ interface CreateTransactionContextType {
   signature?: `0x${string}`;
   safeTransactionHash?: `0x${string}`;
   nonce: bigint;
-  /** The Safe's current nonce, undefined while it loads. */
+  /** The Safe's current nonce, undefined while it loads, then kept up to date. */
   onChainNonce: bigint | undefined;
   gasPrice: bigint;
   safeTxGas: bigint;
@@ -50,6 +50,8 @@ interface CreateTransactionContextType {
 }
 
 const CreateTransactionContext = createContext<CreateTransactionContextType | undefined>(undefined);
+
+const NONCE_POLL_MS = 15_000;
 
 interface CreateTransactionProviderProps {
   children: ReactNode;
@@ -101,6 +103,34 @@ export const CreateTransactionProvider: React.FC<CreateTransactionProviderProps>
       isCurrent = false;
     };
   }, [safeAccount, chainId, nonceReload]);
+
+  // Another owner can execute while this batch is open, which uses up its nonce.
+  useEffect(() => {
+    if (safeAccount === undefined || onChainNonce === undefined) return;
+    let isCurrent = true;
+    const timer = setInterval(async () => {
+      try {
+        const latestNonce = (await readContract(config, {
+          abi: safe,
+          address: safeAccount,
+          functionName: "nonce",
+          chainId,
+        })) as bigint;
+
+        // A lower value comes from an RPC node that lags behind.
+        if (!isCurrent || latestNonce <= onChainNonce) return;
+        setOnChainNonce(latestNonce);
+        // Once built, the hash on screen must stay the one that gets signed: Review warns about the nonce instead.
+        if (!safeTransaction) setNonce((current) => (current === onChainNonce ? latestNonce : current));
+      } catch (err) {
+        console.error(err); // The next tick tries again.
+      }
+    }, NONCE_POLL_MS);
+    return () => {
+      isCurrent = false;
+      clearInterval(timer);
+    };
+  }, [safeAccount, chainId, onChainNonce, safeTransaction]);
 
   // Utility actions
   const addTransaction = (transaction: Transaction) => {
