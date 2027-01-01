@@ -1,8 +1,8 @@
 import { Close as CloseIcon } from "@mui/icons-material";
-import { Box, Dialog, DialogContent, DialogTitle, IconButton, Paper, Typography } from "@mui/material";
+import { Box, Dialog, DialogContent, DialogTitle, IconButton, Paper, Stack, Typography } from "@mui/material";
 import type React from "react";
-import { decodeFunctionData } from "viem";
-import safeABI from "../../abis/Safe.json";
+import { describeSetup, type SetupField } from "../../utils/setupCalldata";
+import AccountAddress from "../common/AccountAddress";
 
 interface InitDataDialogProps {
   open: boolean;
@@ -10,114 +10,61 @@ interface InitDataDialogProps {
   initData: `0x${string}`;
 }
 
-interface DecodedInitData {
-  functionName: string;
-  args?: readonly unknown[];
-}
+const decode = (initData: `0x${string}`): SetupField[] | undefined => {
+  if (initData === "0x") return undefined;
+  try {
+    return describeSetup(initData);
+  } catch (err) {
+    console.error("Failed to decode initData:", err);
+    return undefined;
+  }
+};
 
 const InitDataDialog: React.FC<InitDataDialogProps> = ({ open, onClose, initData }) => {
-  const decodedInitData: DecodedInitData | null =
-    initData !== "0x"
-      ? (() => {
-          try {
-            const { functionName, args } = decodeFunctionData({
-              abi: safeABI,
-              data: initData,
-            });
-            return { functionName, args };
-          } catch (err) {
-            console.error("Failed to decode initData:", err);
-            return null;
-          }
-        })()
-      : null;
-
-  const formatArgValue = (arg: any): string => {
-    if (Array.isArray(arg)) {
-      return `[${arg.map((item) => (typeof item === "string" ? item : String(item))).join(", ")}]`;
-    }
-    if (typeof arg === "bigint") {
-      return arg.toString();
-    }
-    return String(arg);
-  };
+  const fields = decode(initData);
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
       <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        InitData Details
-        <IconButton onClick={onClose} size="small">
+        Setup calldata
+        <IconButton onClick={onClose} size="small" aria-label="Close">
           <CloseIcon />
         </IconButton>
       </DialogTitle>
       <DialogContent>
-        {decodedInitData ? (
-          <Box>
-            <Typography variant="subtitle2" gutterBottom sx={{ mt: 1 }}>
-              Function: {decodedInitData.functionName}
-            </Typography>
-
-            <Typography variant="subtitle2" gutterBottom sx={{ mt: 2 }}>
-              Raw InitData:
-            </Typography>
-            <Paper sx={{ p: 2, mb: 2 }}>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontFamily: "monospace",
-                  wordBreak: "break-all",
-                }}
-              >
-                {initData}
-              </Typography>
-            </Paper>
-
-            <Typography variant="subtitle2" gutterBottom>
-              Decoded Arguments:
-            </Typography>
-            {decodedInitData.args && decodedInitData.args.length > 0 ? (
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                {decodedInitData.args.map((arg: any, index: number) => (
-                  <Paper key={index} sx={{ p: 2 }}>
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        color: "text.secondary",
-                      }}
-                    >
-                      Argument {index + 1}:
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{
-                        fontFamily: "monospace",
-                        wordBreak: "break-all",
-                        mt: 0.5,
-                      }}
-                    >
-                      {formatArgValue(arg)}
-                    </Typography>
-                  </Paper>
-                ))}
+        {fields ? (
+          <Stack spacing={2}>
+            {fields.map((field) => (
+              <Box key={field.label}>
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                  {field.label}
+                </Typography>
+                {"addresses" in field ? (
+                  field.addresses.map((address, index) => (
+                    <Box key={index}>
+                      <AccountAddress address={address} />
+                    </Box>
+                  ))
+                ) : (
+                  <Typography variant="body2" sx={{ wordBreak: "break-all" }}>
+                    {field.value}
+                  </Typography>
+                )}
               </Box>
-            ) : (
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "text.secondary",
-                }}
-              >
-                No arguments found
+            ))}
+            <Box>
+              <Typography variant="body2" sx={{ color: "text.secondary" }} gutterBottom>
+                Raw calldata of setup()
               </Typography>
-            )}
-          </Box>
+              <Paper variant="outlined" sx={{ p: 2 }}>
+                <Typography variant="body2" sx={{ fontFamily: "monospace", wordBreak: "break-all" }}>
+                  {initData}
+                </Typography>
+              </Paper>
+            </Box>
+          </Stack>
         ) : (
-          <Typography
-            variant="body2"
-            sx={{
-              color: "text.secondary",
-            }}
-          >
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             Unable to decode initData
           </Typography>
         )}
