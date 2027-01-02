@@ -1,0 +1,443 @@
+{
+  "groupName": "Compound v3",
+  "logo": {
+    "type": "character",
+    "value": "C"
+  },
+  "tags": ["DeFi"],
+  "chainIds": [1, 10, 8453, 42161],
+  "actions": [
+    {
+      "name": "Supply or repay",
+      "display": {
+        "description": "Supply a token to a Compound market. Supplying the base token repays the Safe's debt first. The market needs an allowance: add an ERC-20 Approve for the market contract before this action in the same batch."
+      },
+      "functionSignature": "function supply(address asset, uint256 amount)",
+      "summaryView": "contractCall",
+      "context": {
+        "baseToken": {
+          "type": "address",
+          "defaultValue": ""
+        },
+        "balance": {
+          "type": "uint256",
+          "defaultValue": ""
+        },
+        "allowance": {
+          "type": "uint256",
+          "defaultValue": ""
+        },
+        "debt": {
+          "type": "uint256",
+          "defaultValue": ""
+        }
+      },
+      "inputs": [
+        {
+          "name": "market",
+          "label": "Market",
+          "type": "selectOne",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "USDC market (Ethereum)",
+                  "value": "0xc3d688B66703497DAA19211EEdff47f25384cdc3"
+                },
+                {
+                  "name": "USDT market (Ethereum)",
+                  "value": "0x3Afdc9BCA9213A35503b077a6072F3D0d5AB0840"
+                },
+                {
+                  "name": "USDS market (Ethereum)",
+                  "value": "0x5D409e56D886231aDAf00c8775665AD0f9897b56"
+                },
+                {
+                  "name": "WETH market (Ethereum)",
+                  "value": "0xA17581A9E3356d9A858b789D68B4d866e593aE94"
+                },
+                {
+                  "name": "wstETH market (Ethereum)",
+                  "value": "0x3D0bb1ccaB520A66e607822fC55BC921738fAFE3"
+                },
+                {
+                  "name": "WBTC market (Ethereum)",
+                  "value": "0xe85Dc543813B8c2CFEaAc371517b925a166a9293"
+                }
+              ]
+            },
+            {
+              "chainId": 10,
+              "options": [
+                {
+                  "name": "USDC market (Optimism)",
+                  "value": "0x2e44e174f7D53F0212823acC11C01A11d58c5bCB"
+                },
+                {
+                  "name": "USDT market (Optimism)",
+                  "value": "0x995E394b8B2437aC8Ce61Ee0bC610D617962B214"
+                },
+                {
+                  "name": "WETH market (Optimism)",
+                  "value": "0xE36A30D249f7761327fd973001A32010b521b6Fd"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "USDC market (Base)",
+                  "value": "0xb125E6687d4313864e53df431d5425969c15Eb2F"
+                },
+                {
+                  "name": "WETH market (Base)",
+                  "value": "0x46e6b214b524310239732D51387075E0e70970bf"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "USDC market (Arbitrum)",
+                  "value": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf"
+                },
+                {
+                  "name": "USDT market (Arbitrum)",
+                  "value": "0xd98Be00b5D27fc98112BdE293e487f8D4cA57d07"
+                },
+                {
+                  "name": "WETH market (Arbitrum)",
+                  "value": "0x6f7D514bbD4aFf3BcD1140B7344b32f063dEe486"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "asset",
+          "label": "Token Address",
+          "type": "address"
+        },
+        {
+          "name": "amount",
+          "label": "Amount (in the token's smallest unit)",
+          "type": "text"
+        }
+      ],
+      "onInputUpdate": [
+        {
+          "variable": "context.baseToken",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_baseToken",
+            "data": {
+              "method": "function baseToken() public view returns (address)",
+              "to": "inputs.market",
+              "args": [],
+              "errorMessage": "Unable to read the market's base token."
+            }
+          }
+        },
+        {
+          "variable": "context.balance",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_balance",
+            "data": {
+              "method": "function balanceOf(address account) public view returns (uint256)",
+              "to": "inputs.asset",
+              "args": ["context.safeAddress"],
+              "errorMessage": "Unable to fetch the Safe's token balance."
+            }
+          }
+        },
+        {
+          "variable": "context.allowance",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_allowance",
+            "data": {
+              "method": "function allowance(address owner, address spender) public view returns (uint256)",
+              "to": "inputs.asset",
+              "args": ["context.safeAddress", "inputs.market"],
+              "errorMessage": "Unable to fetch the allowance."
+            }
+          }
+        },
+        {
+          "variable": "context.debt",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_debt",
+            "data": {
+              "method": "function borrowBalanceOf(address account) public view returns (uint256)",
+              "to": "inputs.market",
+              "args": ["context.safeAddress"],
+              "errorMessage": "Unable to fetch the borrowed base token."
+            }
+          }
+        }
+      ],
+      "detailsView": [
+        {
+          "label": "Market contract",
+          "value": "inputs.market",
+          "type": "Text"
+        },
+        {
+          "label": "Market's base token",
+          "value": "context.baseToken",
+          "type": "Text"
+        },
+        {
+          "label": "Token balance of the Safe",
+          "value": "context.balance",
+          "type": "Text"
+        },
+        {
+          "label": "Allowance for the market",
+          "value": "context.allowance",
+          "type": "Text"
+        },
+        {
+          "label": "Borrowed base token",
+          "value": "context.debt",
+          "type": "Text"
+        }
+      ],
+      "onUpdateValidations": [
+        {
+          "variable": "inputs.amount",
+          "type": "regex",
+          "id": "validate_amount_format",
+          "value": "^[1-9]\\d*$",
+          "errorMessage": "Amount must be a whole number greater than 0, in the token's smallest unit"
+        }
+      ],
+      "onFinalize": {
+        "to": "inputs.market",
+        "value": "0",
+        "calldataArgs": ["inputs.asset", "inputs.amount"]
+      }
+    },
+    {
+      "name": "Withdraw or borrow",
+      "display": {
+        "description": "Withdraw a supplied token from a Compound market. Withdrawing more of the base token than the Safe supplied borrows the rest against its collateral, which can be liquidated."
+      },
+      "functionSignature": "function withdraw(address asset, uint256 amount)",
+      "summaryView": "contractCall",
+      "context": {
+        "baseToken": {
+          "type": "address",
+          "defaultValue": ""
+        },
+        "supplied": {
+          "type": "uint256",
+          "defaultValue": ""
+        },
+        "collateral": {
+          "type": "uint256",
+          "defaultValue": ""
+        },
+        "debt": {
+          "type": "uint256",
+          "defaultValue": ""
+        }
+      },
+      "inputs": [
+        {
+          "name": "market",
+          "label": "Market",
+          "type": "selectOne",
+          "options": [
+            {
+              "chainId": 1,
+              "options": [
+                {
+                  "name": "USDC market (Ethereum)",
+                  "value": "0xc3d688B66703497DAA19211EEdff47f25384cdc3"
+                },
+                {
+                  "name": "USDT market (Ethereum)",
+                  "value": "0x3Afdc9BCA9213A35503b077a6072F3D0d5AB0840"
+                },
+                {
+                  "name": "USDS market (Ethereum)",
+                  "value": "0x5D409e56D886231aDAf00c8775665AD0f9897b56"
+                },
+                {
+                  "name": "WETH market (Ethereum)",
+                  "value": "0xA17581A9E3356d9A858b789D68B4d866e593aE94"
+                },
+                {
+                  "name": "wstETH market (Ethereum)",
+                  "value": "0x3D0bb1ccaB520A66e607822fC55BC921738fAFE3"
+                },
+                {
+                  "name": "WBTC market (Ethereum)",
+                  "value": "0xe85Dc543813B8c2CFEaAc371517b925a166a9293"
+                }
+              ]
+            },
+            {
+              "chainId": 10,
+              "options": [
+                {
+                  "name": "USDC market (Optimism)",
+                  "value": "0x2e44e174f7D53F0212823acC11C01A11d58c5bCB"
+                },
+                {
+                  "name": "USDT market (Optimism)",
+                  "value": "0x995E394b8B2437aC8Ce61Ee0bC610D617962B214"
+                },
+                {
+                  "name": "WETH market (Optimism)",
+                  "value": "0xE36A30D249f7761327fd973001A32010b521b6Fd"
+                }
+              ]
+            },
+            {
+              "chainId": 8453,
+              "options": [
+                {
+                  "name": "USDC market (Base)",
+                  "value": "0xb125E6687d4313864e53df431d5425969c15Eb2F"
+                },
+                {
+                  "name": "WETH market (Base)",
+                  "value": "0x46e6b214b524310239732D51387075E0e70970bf"
+                }
+              ]
+            },
+            {
+              "chainId": 42161,
+              "options": [
+                {
+                  "name": "USDC market (Arbitrum)",
+                  "value": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf"
+                },
+                {
+                  "name": "USDT market (Arbitrum)",
+                  "value": "0xd98Be00b5D27fc98112BdE293e487f8D4cA57d07"
+                },
+                {
+                  "name": "WETH market (Arbitrum)",
+                  "value": "0x6f7D514bbD4aFf3BcD1140B7344b32f063dEe486"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "asset",
+          "label": "Token Address",
+          "type": "address"
+        },
+        {
+          "name": "amount",
+          "label": "Amount (in the token's smallest unit)",
+          "type": "text"
+        }
+      ],
+      "onInputUpdate": [
+        {
+          "variable": "context.baseToken",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_baseToken",
+            "data": {
+              "method": "function baseToken() public view returns (address)",
+              "to": "inputs.market",
+              "args": [],
+              "errorMessage": "Unable to read the market's base token."
+            }
+          }
+        },
+        {
+          "variable": "context.supplied",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_supplied",
+            "data": {
+              "method": "function balanceOf(address account) public view returns (uint256)",
+              "to": "inputs.market",
+              "args": ["context.safeAddress"],
+              "errorMessage": "Unable to fetch the supplied base token."
+            }
+          }
+        },
+        {
+          "variable": "context.collateral",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_collateral",
+            "data": {
+              "method": "function collateralBalanceOf(address account, address asset) public view returns (uint128)",
+              "to": "inputs.market",
+              "args": ["context.safeAddress", "inputs.asset"],
+              "errorMessage": "Unable to fetch the supplied collateral."
+            }
+          }
+        },
+        {
+          "variable": "context.debt",
+          "value": {
+            "type": "eth_call",
+            "id": "eth_call_debt",
+            "data": {
+              "method": "function borrowBalanceOf(address account) public view returns (uint256)",
+              "to": "inputs.market",
+              "args": ["context.safeAddress"],
+              "errorMessage": "Unable to fetch the borrowed base token."
+            }
+          }
+        }
+      ],
+      "detailsView": [
+        {
+          "label": "Market contract",
+          "value": "inputs.market",
+          "type": "Text"
+        },
+        {
+          "label": "Market's base token",
+          "value": "context.baseToken",
+          "type": "Text"
+        },
+        {
+          "label": "Supplied base token",
+          "value": "context.supplied",
+          "type": "Text"
+        },
+        {
+          "label": "Supplied collateral of this token",
+          "value": "context.collateral",
+          "type": "Text"
+        },
+        {
+          "label": "Borrowed base token",
+          "value": "context.debt",
+          "type": "Text"
+        }
+      ],
+      "onUpdateValidations": [
+        {
+          "variable": "inputs.amount",
+          "type": "regex",
+          "id": "validate_amount_format",
+          "value": "^[1-9]\\d*$",
+          "errorMessage": "Amount must be a whole number greater than 0, in the token's smallest unit"
+        }
+      ],
+      "onFinalize": {
+        "to": "inputs.market",
+        "value": "0",
+        "calldataArgs": ["inputs.asset", "inputs.amount"]
+      }
+    }
+  ]
+}
