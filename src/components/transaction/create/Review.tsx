@@ -22,6 +22,7 @@ import TransactionHash from "../../common/TransactionHash";
 import ViewSafeTransactionDialog from "../../dialogs/ViewSafeTransactionDialog";
 import WaitForTransactionDialog from "../../dialogs/WaitForTransactionDialog";
 import TransactionSummaryPanel from "../summary/TransactionSummaryPanel";
+import SimulationWarning from "./SimulationWarning";
 
 interface ReviewProps {
   setActiveStep: (step: number) => void;
@@ -296,6 +297,7 @@ const Review: React.FC<ReviewProps> = ({ setActiveStep }) => {
                 {nonceWarning(safeTransaction.nonce, onChainNonce)}
               </Alert>
             )}
+            <SimulationWarning />
           </Box>
           <Stack
             direction="row"
